@@ -139,6 +139,8 @@ The current version includes four independently enabled financial drivers:
 | **Major accounts** | What might additional qualified national or multi-site accounts contribute? |
 | **Faster onboarding** | How much extra productive selling time could shorter new-hire ramps unlock? |
 
+**Customer renewals (optional):** Discover records the revenue-weighted current renewal rate, annual existing revenue due for renewal, and renewal contribution margin. Model changes the **percentage-point delta** and its assumed realization; the current rate remains unchanged. For example, 80% baseline + 5 proposed points at 60% realization = 83% modeled rate. Present shows incremental retained revenue and contribution separately, calculated on a constant annual eligible pool and prorated to the evaluation period. Renewal sensitivity is **not added to total ROI** until overlap with acquisition, pricing and other value drivers is reconciled. Blank renewal assumptions remain optional. Each Model driver has an explicit inclusion status and an Edit assumptions shortcut; the renewal row instead indicates whether its optional sensitivity is modeled.
+
 A separate **optional pipeline bridge** accepts qualified pipeline, observation weeks, assumed conversion, gross margin, and a scenario attribution factor. It estimates potential closed revenue and gross profit, but **never adds that bridge to the four-driver ROI total** because the same deals may already be counted elsewhere. Missing pipeline figures do not invalidate the main ROI model.
 
 Sandler's [Revelry GTM case study](https://sandler.com/case-study/revelry-gtm/) appears as **illustrative reference context only**, not a source of preset ROI effects. See the [case-study evidence mapping](docs/case-studies/revelry-gtm.md).
