@@ -193,5 +193,6 @@ export const CSV_TEMPLATE_HEADERS=Object.freeze([
   "customer","consultant","monthlyFee","programMonths","setupFee",
   "participantCount","discountedRevenue","priceProfitFlowPct",
   "annualProposals","baselineWinRatePct","avgDealValue","grossMarginPct",
-  "newAccountsAnnualValue","newHires","rampMonths","annualSellerRevenue"
+  "newAccountsAnnualValue","newHires","rampMonths","annualSellerRevenue",
+  "baselineRenewalRatePct","annualRenewalEligibleRevenue","renewalMarginPct"
 ]);
