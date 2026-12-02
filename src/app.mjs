@@ -406,7 +406,7 @@ function render(){
   const renewal=result.renewal;
   put("baseline-renewal",baselineText("baselineRenewalRatePct",v=>v.toFixed(1)+"%"));
   put("baseline-source-renewal",provenanceLabel("baselineRenewalRatePct"));
-  $("baseline-renewal-card").hidden=false;
+  $("baseline-renewal-card").hidden=!renewal.visible;
   put("model-renewal-baseline","Current revenue renewal rate (Discover): "+baselineText("baselineRenewalRatePct",v=>v.toFixed(1)+"%")+
     ". "+provenanceLabel("baselineRenewalRatePct")+". This is not a scenario assumption.");
   const renewalProblems=renewal.problems.map(p=>(inputSpecs[p.field]?.[0]||assumptionSpecs[p.field]?.[0]||p.field)+": "+p.message);
