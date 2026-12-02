@@ -211,6 +211,60 @@ try{
  assert.doesNotMatch(owned.visibleCopy,/\bprospect\b/i);
  assert.match(phase.modelText,/Current baseline/);
  assert.match(phase.modelText,/26\.4%/);
+ // Driver rows expose actionable controls and the exact assumption they edit.
+ for(const [label,key] of [["Price retention","pricePoints"],["Better win rates","winPoints"],
+   ["National / major accounts","nationalAccounts"],["Faster sales onboarding","rampMonthsSaved"],
+   ["Customer renewals","renewalPoints"]]){
+   const focused=await evaluate('(()=>{const label='+JSON.stringify("Edit assumptions: "+label)+';'+
+    'Array.from(document.querySelectorAll("#levers button")).find(b=>b.getAttribute("aria-label")===label).click();'+
+    'return document.activeElement.id;})()');
+   assert.equal(focused,"field-"+key);
+ }
+ const editValue=async(key,value)=>evaluate('(()=>{const el=document.getElementById('+JSON.stringify("field-"+key)+');'+
+  'el.value='+JSON.stringify(String(value))+';el.dispatchEvent(new Event("input",{bubbles:true}));})()');
+ for(const [driver,key,changed,original] of [["pricing","pricePoints",1.5,0.5],["wins","winPoints",3,2],["accounts","nationalAccounts",2,1]]){
+   const benefitBefore=await evaluate('document.getElementById("benefit").textContent');
+   await editValue(key,changed);
+   assert.notEqual(await evaluate('document.getElementById("benefit").textContent'),benefitBefore,
+     driver+" edit must affect financial calculation");
+   await editValue(key,original);
+   await evaluate('document.getElementById('+JSON.stringify("include-driver-"+driver)+').click()');
+   assert.equal(await evaluate('document.getElementById('+JSON.stringify("include-driver-"+driver)+').checked'),false);
+   assert.notEqual(await evaluate('document.getElementById("benefit").textContent'),benefitBefore);
+   await evaluate('document.getElementById('+JSON.stringify("include-driver-"+driver)+').click()');
+   assert.equal(await evaluate('document.getElementById("benefit").textContent'),benefitBefore);
+ }
+ await evaluate('Array.from(document.querySelectorAll(".assumption-group>.edit-assumptions")).find(b=>b.textContent.includes("renewal baseline")).click()');
+ assert.equal(await evaluate('document.body.dataset.stage'),"discover");
+ assert.equal(await evaluate('document.activeElement.id'),"field-baselineRenewalRatePct");
+ await editValue("baselineRenewalRatePct",80);
+ await editValue("annualRenewalEligibleRevenue",1000000);
+ await editValue("renewalMarginPct",40);
+ await evaluate('document.querySelector("[data-workbench-nav=model]").click()');
+ const aggregateBeforeRenewal=await evaluate('document.getElementById("benefit").textContent');
+ await editValue("renewalPoints",5);
+ await editValue("renewalCapturePct",60);
+ assert.match(await evaluate('document.getElementById("model-behavior").textContent'),/83\.0%/);
+ assert.equal(await evaluate('document.getElementById("field-baselineRenewalRatePct").value'),"80");
+ assert.equal(await evaluate('document.getElementById("present-renewal-panel").getClientRects().length'),0,
+  'renewal financial values must remain hidden before Present');
+ await evaluate('document.querySelector("[data-workbench-nav=compare]").click()');
+ assert.match(await evaluate('document.getElementById("compare-behavior").textContent'),/83\.0%/);
+ await evaluate('document.querySelector("[data-workbench-nav=present]").click()');
+ assert.equal(await evaluate('document.getElementById("renewal-retained-revenue").textContent'),"$30,000");
+ assert.equal(await evaluate('document.getElementById("renewal-contribution").textContent'),"$12,000");
+ assert.equal(await evaluate('document.getElementById("benefit").textContent'),aggregateBeforeRenewal,
+  'renewal sensitivity must not double count into aggregate ROI');
+ await evaluate('document.querySelector("[data-workbench-nav=model]").click()');
+ await editValue("renewalPoints",25);
+ assert.match(await evaluate('document.getElementById("model-renewal-note").textContent'),/exceeds 100%/);
+ await editValue("renewalPoints","");
+ await editValue("renewalCapturePct",100);
+ await evaluate('document.querySelector("[data-workbench-nav=discover]").click()');
+ for(const key of ["baselineRenewalRatePct","annualRenewalEligibleRevenue","renewalMarginPct"])await editValue(key,"");
+ await evaluate('document.querySelector("[data-workbench-nav=model]").click()');
+ phase=await visibleStage();
+
  for(const key of ['scenario','roi','benefit','comparison']){
   assert.equal(phase[key],false,'Model disclosed financial return too early: '+key);
  }

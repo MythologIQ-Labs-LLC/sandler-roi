@@ -351,7 +351,7 @@ test("representative UI integration: cost scope, sourcing, export and legacy imp
     await t.test("model assumptions are organized by sales value driver",async()=>{
       await steps[1].trigger("click");
       const groups=elements.get("assumptions").children;
-      assert.equal(groups.length,5);
+      assert.equal(groups.length,6);
       assert.ok(groups.every(group=>group.tag==="fieldset"));
     });
     await t.test("comparison contains three fully labeled scenario rows",async()=>{

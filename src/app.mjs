@@ -25,7 +25,7 @@ const JOURNEY={
     description:"Build the discussion around the customer's numbers, confirming each figure's source and assumptions.",
     next:"Model the opportunity"},
   model:{label:"02 / MODEL",title:"Explore changes in selling behavior.",
-    description:"Test realistic changes to win rates, pricing discipline, accounts, and onboarding. The financial outcome comes at the end.",
+    description:"Test realistic changes to win rates, pricing discipline, accounts, onboarding, and renewals. The financial outcome comes at the end.",
     next:"Review the assumptions"},
   compare:{label:"03 / REVIEW",title:"Do the inputs and proposed changes make sense?",
     description:"Review baseline figures, source evidence, potential behavior changes, and investment before presenting the case.",
@@ -37,7 +37,7 @@ const JOURNEY={
 
 const DISCOVERY_SECTIONS={
   engagement:"Define the engagement and program investment.",
-  performance:"Check baseline pricing, proposal, account and onboarding metrics.",
+  performance:"Check baseline pricing, proposal, account, onboarding and renewal metrics.",
   pipeline:"Optional pipeline modeling. These figures are not added to ROI.",
   evidence:"Inspect sources and confidence before presenting financial claims."
 };
@@ -114,6 +114,9 @@ const inputSpecs = {
   newHires:["New sellers per year","number","Hires eligible for ramp acceleration"],
   rampMonths:["Current onboarding ramp","number","Months to full productivity"],
   annualSellerRevenue:["Annual sales per productive seller","number","USD / fully productive seller"],
+  baselineRenewalRatePct:["Current revenue renewal rate","number","% of eligible renewal revenue retained, excluding expansion and price increases"],
+  annualRenewalEligibleRevenue:["Annual revenue due for renewal","number","USD/year from existing contracts eligible to renew, before renewals or churn"],
+  renewalMarginPct:["Renewal contribution margin","number","% incremental contribution on retained renewal revenue"],
   pipelineValue:["Qualified pipeline amount","number","Customer-specific USD, not booked revenue"],
   pipelinePeriodWeeks:["Pipeline observation period","number","Weeks; not automatically annualized"],
   pipelineRevenueConversionPct:["Projected revenue realization","number","% of pipeline expected to close, not a case-study benchmark"],
@@ -123,7 +126,8 @@ const groups=[
   {title:"Pricing discipline", keys:["discountedRevenue","priceProfitFlowPct"]},
   {title:"Pipeline conversion", keys:["annualProposals","baselineWinRatePct","avgDealValue","grossMarginPct"]},
   {title:"National accounts", keys:["newAccountsAnnualValue"]},
-  {title:"Sales onboarding", keys:["newHires","rampMonths","annualSellerRevenue"]}
+  {title:"Sales onboarding", keys:["newHires","rampMonths","annualSellerRevenue"]},
+  {title:"Customer renewals (optional)", keys:["baselineRenewalRatePct","annualRenewalEligibleRevenue","renewalMarginPct"]}
 ];
 const assumptionSpecs={
   pricePoints:["Price improvement","Percentage points held"],
@@ -135,6 +139,8 @@ const assumptionSpecs={
   accountCapturePct:["Account attribution / realization","% realized"],
   rampMonthsSaved:["Faster new-hire ramp","Months saved per seller"],
   rampCapturePct:["Ramp attribution / realization","% realized"],
+  renewalPoints:["Renewal-rate improvement","Percentage points added to the current rate; blank = not modeled"],
+  renewalCapturePct:["Renewal improvement realization","% of proposed delta assumed achieved (not measured)"],
   overlapPct:["Overlapping sales outcomes","% deduction from combined win-rate + major-account value"]
 };
 const leverSpecs={
@@ -170,6 +176,9 @@ function renderEvidenceEditor(){
   const pipelineKeys=["pipelineValue","pipelinePeriodWeeks","pipelineRevenueConversionPct","pipelineAttributionPct"];
   if(pipelineKeys.some(key=>inputs[key]!=="" && inputs[key]!==null))
     for(const key of pipelineKeys)keys.push(key);
+  const renewalKeys=["baselineRenewalRatePct","annualRenewalEligibleRevenue","renewalMarginPct"];
+  if(renewalKeys.some(key=>inputs[key]!==""&&inputs[key]!==null&&inputs[key]!==undefined))
+    for(const key of renewalKeys)keys.push(key);
   for(const key of [...new Set(keys)]){
     const record=evidence[key]||{status:"unconfirmed",source:""};
     const row=document.createElement("div");row.className="field evidence-entry";
@@ -238,11 +247,19 @@ function renderAssumptions(){
     ["Proposal conversion",["winPoints","winCapturePct"]],
     ["Major accounts",["nationalAccounts","accountFirstYearPct","accountCapturePct"]],
     ["Seller ramp",["rampMonthsSaved","rampCapturePct"]],
+    ["Customer renewal improvement (optional)",["renewalPoints","renewalCapturePct"]],
     ["Overlap adjustment",["overlapPct"]]
   ];
   for(const [name,keys] of sections){
     const group=document.createElement("fieldset");group.className="assumption-group";
     const title=document.createElement("legend");title.textContent=name;group.append(title);
+    if(keys.includes("renewalPoints")){
+      const note=document.createElement("p");note.className="section-note";note.id="model-renewal-baseline";
+      const edit=document.createElement("button");edit.type="button";edit.className="edit-assumptions";
+      edit.textContent="Edit current renewal baseline in Discover";
+      edit.addEventListener("click",()=>focusBaseline("baselineRenewalRatePct"));
+      group.append(note,edit);
+    }
     for(const key of keys){
       const descriptor={[key]:[assumptionSpecs[key][0],"number",assumptionSpecs[key][1]]};
       field(key,group,scenarios[selected],(k,v)=>{scenarios[selected][k]=v;},descriptor);
@@ -250,22 +267,44 @@ function renderAssumptions(){
     target.append(group);
   }
 }
+const DRIVER_ASSUMPTIONS={pricing:["pricePoints","priceCapturePct"],wins:["winPoints","winCapturePct"],accounts:["nationalAccounts","accountFirstYearPct","accountCapturePct"],ramp:["rampMonthsSaved","rampCapturePct"],renewal:["renewalPoints","renewalCapturePct"]};
+function focusAssumption(name){
+  const field=$("field-"+DRIVER_ASSUMPTIONS[name][0]);
+  if(!field)return;
+  field.focus();
+  field.scrollIntoView?.({block:"center",behavior:"smooth"});
+}
+function editAssumptionsButton(name,label){
+  const button=document.createElement("button");button.type="button";button.className="edit-assumptions";
+  button.textContent="Edit assumptions";button.setAttribute("aria-label","Edit assumptions: "+label);
+  button.addEventListener("click",()=>focusAssumption(name));
+  return button;
+}
+function assumptionSummary(name){
+  const scenario=scenarios[selected];
+  return DRIVER_ASSUMPTIONS[name].map(key=>assumptionSpecs[key][0]+": "+(scenario[key]===""?"Not set":scenario[key])+
+    (scenario[key]===""?"":key.endsWith("Pct")?"%":key.endsWith("Points")?" pts":key==="rampMonthsSaved"?" months":"")).join(" · ");
+}
 function item(name,value,enabled){
   const row=document.createElement("div");row.className="lever";
   const checkWrap=document.createElement("label");checkWrap.className="toggle";
   const check=document.createElement("input");check.type="checkbox";check.checked=enabled;
+  check.id="include-driver-"+name;
   check.setAttribute("aria-label","Include "+leverSpecs[name][0]);
-  check.addEventListener("change",()=>{active[name]=check.checked;renderEvidenceEditor();render();});
-  checkWrap.append(check);
+  check.addEventListener("change",()=>{active[name]=check.checked;renderEvidenceEditor();render();$("include-driver-"+name)?.focus();});
+  const checkLabel=document.createElement("span");checkLabel.className="driver-check-label";checkLabel.textContent=enabled?"Included":"Excluded";
+  checkWrap.append(check,checkLabel);
   const description=document.createElement("div");
   const head=document.createElement("div");head.className="lever-title";head.textContent=leverSpecs[name][0];
   const sub=document.createElement("div");sub.className="lever-sub";sub.textContent=leverSpecs[name][1];
   description.append(head,sub);
   const amount=document.createElement("div");amount.style.textAlign="right";
-  const m=document.createElement("div");m.className="money";m.textContent=!enabled?"Excluded":value.status==="ready"?"Hypothesis ready":"Needs input";
+  const m=document.createElement("div");m.className="money";m.textContent=!enabled?"Excluded":value.status==="ready"?"Ready to model":"Needs input";
   const state=document.createElement("div");state.className="status";
   if(value.status==="needs-input"||value.status==="invalid")state.textContent="Check assumptions and inputs";
-  amount.append(m,state);row.append(checkWrap,description,amount);return row;
+  const summary=document.createElement("div");summary.className="lever-assumption-summary";summary.textContent=assumptionSummary(name);
+  description.append(summary);
+  amount.append(m,state,editAssumptionsButton(name,leverSpecs[name][0]));row.append(checkWrap,description,amount);return row;
 }
 function put(id,text){$(id).textContent=text;}
 const baselineText=(key,format=value=>String(value))=>{
@@ -364,6 +403,24 @@ function render(){
   put("baseline-source-proposals",provenanceLabel("annualProposals"));
   put("baseline-source-deal",provenanceLabel("avgDealValue"));
   put("baseline-source-ramp",provenanceLabel("rampMonths"));
+  const renewal=result.renewal;
+  put("baseline-renewal",baselineText("baselineRenewalRatePct",v=>v.toFixed(1)+"%"));
+  put("baseline-source-renewal",provenanceLabel("baselineRenewalRatePct"));
+  $("baseline-renewal-card").hidden=!renewal.visible;
+  put("model-renewal-baseline","Current revenue renewal rate (Discover): "+baselineText("baselineRenewalRatePct",v=>v.toFixed(1)+"%")+
+    ". "+provenanceLabel("baselineRenewalRatePct")+". This is not a scenario assumption.");
+  const renewalProblems=renewal.problems.map(p=>(inputSpecs[p.field]?.[0]||assumptionSpecs[p.field]?.[0]||p.field)+": "+p.message);
+  const renewalNotice=renewal.configured
+    ? (renewal.complete?"Renewal sensitivity is ready; its financial impact appears separately in Present, excluded from total ROI.":"Renewal sensitivity needs input: "+renewalProblems.join("; ")+". The existing ROI model is unaffected.")
+    : "Optional renewal improvement is not modeled. Enter a percentage-point delta in Model to explore it.";
+  put("model-renewal-note",renewalNotice);
+  put("compare-renewal-note",renewal.visible?renewalNotice:"");
+  $("present-renewal-panel").hidden=!renewal.configured;
+  put("renewal-retained-revenue",renewal.complete?MONEY(renewal.retainedRevenue):"Needs input");
+  put("renewal-contribution",renewal.complete?MONEY(renewal.contribution):"Needs input");
+  put("renewal-warning",renewalNotice+" Existing renewable revenue only; assumes a constant annual eligible pool, with no compounding, expansion or price uplift. Not added to ROI until overlap is reconciled.");
+  put("renewal-source-notes",renewal.configured?["baselineRenewalRatePct","annualRenewalEligibleRevenue","renewalMarginPct"].map(key=>
+    BASELINE_FIELDS[key]+": "+provenanceLabel(key)+(evidence[key]?.source?" · "+evidence[key].source:"")).join(" | "):"");
   put("print-scenario",scenario.label);
   put("roi",result.complete?(result.roi===null?"N/A":PERCENT(result.roi)):"Incomplete");
   put("net",result.complete?MONEY(result.net):"Incomplete");
@@ -416,6 +473,17 @@ function render(){
     :"Editable working hypothesis; alternatives appear in Present");
   const levers=$("levers");levers.replaceChildren();
   for(const name of Object.keys(leverSpecs))levers.append(item(name,result.parts[name],active[name]));
+  const renewalRow=document.createElement("div");renewalRow.className="lever renewal-lever";
+  const renewalBadge=document.createElement("span");renewalBadge.className="pill";renewalBadge.textContent="Optional";
+  const renewalDescription=document.createElement("div");
+  const renewalTitle=document.createElement("div");renewalTitle.className="lever-title";renewalTitle.textContent="Customer renewals";
+  const renewalSub=document.createElement("div");renewalSub.className="lever-sub";renewalSub.textContent="Revenue retained from existing customers · separate sensitivity";
+  const renewalSummary=document.createElement("div");renewalSummary.className="lever-assumption-summary";renewalSummary.textContent=assumptionSummary("renewal");
+  renewalDescription.append(renewalTitle,renewalSub,renewalSummary);
+  const renewalAction=document.createElement("div");
+  const renewalStatus=document.createElement("div");renewalStatus.className="status";renewalStatus.textContent=renewal.configured?(renewal.operatingComplete?"Rate hypothesis ready":"Needs input"):"Not modeled";
+  renewalAction.append(renewalStatus,editAssumptionsButton("renewal","Customer renewals"));
+  renewalRow.append(renewalBadge,renewalDescription,renewalAction);levers.append(renewalRow);
   const presentDrivers=$("present-driver-summary");presentDrivers.replaceChildren();
   for(const [name,part] of Object.entries(result.parts)){
     if(part.status==="excluded")continue;
@@ -585,6 +653,7 @@ $("export-csv").addEventListener("click",()=>{
   const r=calculate(inputs,scenarios[selected],active);
   const rows=[["Metric","Value"],["Customer",inputs.prospect],["Representative",inputs.consultant],["Scenario",selected],["Complete",r.complete],["Cost scope",r.costMode],["Program fee cost",r.costBreakdown.feeCost],["Additional modeled costs",r.costBreakdown.additionalCost],["Program cost",r.cost],["Benefit",r.benefit],["Net benefit",r.net],["ROI percent",r.roi],["Simple payback months",r.simplePaybackMonths],["Break-even price points",r.breakEvenPricePoints],["Source notes",inputs.notes]];
   for(const [name,part] of Object.entries(r.parts))rows.push([name+" value",part.value], [name+" status",part.status]);
+  rows.push(["Renewal included in ROI",false],["Renewal modeled rate percent",r.renewal.possibleRate],["Incremental retained revenue",r.renewal.retainedRevenue],["Renewal contribution (separate)",r.renewal.contribution]);
   for(const [name,value] of Object.entries(scenarios[selected]))rows.push(["Assumption "+name,value]);
   for(const [name,value] of Object.entries(inputs))rows.push(["Input "+(name==="prospect"?"customer":name),value]);
   for(const [name,record] of Object.entries(evidence)){
@@ -782,8 +851,7 @@ $("intake-apply").addEventListener("click",()=>{
   note.textContent="Intake applied. Review published references and complete missing values before presenting ROI.";
  }catch(err){$("intake-status").textContent="Could not apply intake: "+err.message;}
 });
-document.querySelectorAll("[data-edit-baseline]").forEach(button=>button.addEventListener("click",()=>{
- const key=button.dataset.editBaseline;
+function focusBaseline(key){
  setStep("discover");setDiscoverPanel("performance");
  const field=$("field-"+key);
  if(!field)return;
@@ -791,7 +859,8 @@ document.querySelectorAll("[data-edit-baseline]").forEach(button=>button.addEven
  if(details)details.open=true;
  field.focus();
  field.scrollIntoView?.({block:"center",behavior:"smooth"});
-}));
+}
+document.querySelectorAll("[data-edit-baseline]").forEach(button=>button.addEventListener("click",()=>focusBaseline(button.dataset.editBaseline)));
 initCustomerFiles({
   makeSnapshot:snapshot,
   loadSnapshot:loadSavedCustomer,

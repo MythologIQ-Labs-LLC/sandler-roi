@@ -71,6 +71,8 @@ The four **current** value drivers are fixed in code, while their inputs and sel
 | Major accounts | signed accounts × annual revenue/account × first-year capture fraction × gross-margin fraction × realized fraction × period years | Counts and annual dollars |
 | Faster ramp | new hires × saved months / 12 × annual revenue/productive seller × gross-margin fraction × realized fraction × period years | Months of seller productivity |
 
+**Optional renewal sensitivity:** Discover stores a revenue-weighted renewal rate, annual existing revenue due for renewal (before churn), and incremental contribution margin. Model stores a separate nonnegative proposed percentage-point delta and realization rate per scenario. Current rate + full proposed delta must not exceed 100%. Modeled rate = current rate + realized delta. Incremental retained revenue = annual eligible revenue × proposed points / 100 × realization / 100 × period years. Contribution = retained revenue × renewal margin / 100. The annual eligible pool is constant; no compounding, expansion, new-account revenue or price uplift is modeled. Renewal is reported separately from aggregate ROI until overlap is reconciled. Unknown renewal inputs do not invalidate the original four-driver total. Blank delta means not modeled. Existing snapshots retain their original ROI; new baseline fields and scenario fields are optional. The intake and CSV contracts accept baselines, not scenario changes.
+
 Overlap: the current implementation applies a **configurable percentage reduction only to the combined win-rate and major-account contributions**. It does not fully resolve cross-driver attribution. Treat any remaining overlap as a disclosed modeling limitation.
 
 ```text

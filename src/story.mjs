@@ -1,7 +1,7 @@
 /* Pure behavioral baselines versus hypothetical operating changes.
  * Never treat a projection as achieved or as evidence of training causation.
  */
-import {parseValue} from "./roi.mjs";
+import {parseValue,calculateRenewalSensitivity} from "./roi.mjs";
 
 function value(source,key){
   const result=parseValue(source[key],key);
@@ -35,6 +35,13 @@ export function behaviorJourney(inputs,scenario,active){
       change:complete?delta.toFixed(1)+" months faster":"Review ramp assumptions",
       complete
     });
+  }
+  const renewal=calculateRenewalSensitivity(inputs,scenario);
+  if(renewal.visible){
+    rows.push({key:"renewal",label:"Revenue renewal rate",current:format(renewal.baseline,"%"),
+      possible:format(renewal.possibleRate,"%"),
+      change:renewal.operatingComplete?"+"+renewal.realizedPoints.toFixed(1)+" percentage points (realized; "+renewal.proposedPoints.toFixed(1)+" proposed)":"Review renewal baseline and improvement",
+      complete:renewal.operatingComplete});
   }
   return rows;
 }
