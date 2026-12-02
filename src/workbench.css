@@ -595,3 +595,7 @@ body[data-stage="present"] .journey{display:block}
 #baseline-renewal-card[hidden],#present-renewal-panel[hidden]{display:none!important}
 #renewal-source-notes{overflow-wrap:anywhere}
 @media(max-width:520px){.model-stage .lever{grid-template-columns:auto minmax(0,1fr)}.model-stage .lever>div:last-child{grid-column:2;text-align:left!important}.renewal-lever .pill{font-size:10px}}
+
+.model-stage .toggle{flex-direction:column;gap:4px;align-items:center}
+.driver-check-label{font-size:10px;color:var(--stable);white-space:nowrap}
+.model-stage .toggle input{width:20px;height:20px}
