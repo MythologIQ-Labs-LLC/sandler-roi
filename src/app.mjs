@@ -25,7 +25,7 @@ const JOURNEY={
     description:"Build the discussion around the customer's numbers, confirming each figure's source and assumptions.",
     next:"Model the opportunity"},
   model:{label:"02 / MODEL",title:"Explore changes in selling behavior.",
-    description:"Test realistic changes to win rates, pricing discipline, accounts, and onboarding. The financial outcome comes at the end.",
+    description:"Test realistic changes to win rates, pricing discipline, accounts, onboarding, and renewals. The financial outcome comes at the end.",
     next:"Review the assumptions"},
   compare:{label:"03 / REVIEW",title:"Do the inputs and proposed changes make sense?",
     description:"Review baseline figures, source evidence, potential behavior changes, and investment before presenting the case.",
@@ -37,7 +37,7 @@ const JOURNEY={
 
 const DISCOVERY_SECTIONS={
   engagement:"Define the engagement and program investment.",
-  performance:"Check baseline pricing, proposal, account and onboarding metrics.",
+  performance:"Check baseline pricing, proposal, account, onboarding and renewal metrics.",
   pipeline:"Optional pipeline modeling. These figures are not added to ROI.",
   evidence:"Inspect sources and confidence before presenting financial claims."
 };
@@ -289,15 +289,17 @@ function item(name,value,enabled){
   const row=document.createElement("div");row.className="lever";
   const checkWrap=document.createElement("label");checkWrap.className="toggle";
   const check=document.createElement("input");check.type="checkbox";check.checked=enabled;
+  check.id="include-driver-"+name;
   check.setAttribute("aria-label","Include "+leverSpecs[name][0]);
-  check.addEventListener("change",()=>{active[name]=check.checked;renderEvidenceEditor();render();});
-  checkWrap.append(check);
+  check.addEventListener("change",()=>{active[name]=check.checked;renderEvidenceEditor();render();$("include-driver-"+name)?.focus();});
+  const checkLabel=document.createElement("span");checkLabel.className="driver-check-label";checkLabel.textContent=enabled?"Included":"Excluded";
+  checkWrap.append(check,checkLabel);
   const description=document.createElement("div");
   const head=document.createElement("div");head.className="lever-title";head.textContent=leverSpecs[name][0];
   const sub=document.createElement("div");sub.className="lever-sub";sub.textContent=leverSpecs[name][1];
   description.append(head,sub);
   const amount=document.createElement("div");amount.style.textAlign="right";
-  const m=document.createElement("div");m.className="money";m.textContent=!enabled?"Excluded":value.status==="ready"?"Hypothesis ready":"Needs input";
+  const m=document.createElement("div");m.className="money";m.textContent=!enabled?"Excluded":value.status==="ready"?"Ready to model":"Needs input";
   const state=document.createElement("div");state.className="status";
   if(value.status==="needs-input"||value.status==="invalid")state.textContent="Check assumptions and inputs";
   const summary=document.createElement("div");summary.className="lever-assumption-summary";summary.textContent=assumptionSummary(name);
@@ -404,7 +406,7 @@ function render(){
   const renewal=result.renewal;
   put("baseline-renewal",baselineText("baselineRenewalRatePct",v=>v.toFixed(1)+"%"));
   put("baseline-source-renewal",provenanceLabel("baselineRenewalRatePct"));
-  $("baseline-renewal-card").hidden=!renewal.visible;
+  $("baseline-renewal-card").hidden=false;
   put("model-renewal-baseline","Current revenue renewal rate (Discover): "+baselineText("baselineRenewalRatePct",v=>v.toFixed(1)+"%")+
     ". "+provenanceLabel("baselineRenewalRatePct")+". This is not a scenario assumption.");
   const renewalProblems=renewal.problems.map(p=>(inputSpecs[p.field]?.[0]||assumptionSpecs[p.field]?.[0]||p.field)+": "+p.message);
