@@ -25,6 +25,8 @@ export const BASELINE_FIELDS = Object.freeze({
   additionalMonthlyCost:"Additional monthly implementation expense",
   travelCost:"Travel and logistics",technologyCost:"Software and technology",
   adminCost:"Coaching and administration",otherCost:"Other investment",
+  baselineRenewalRatePct:"Current revenue-weighted renewal rate",
+  annualRenewalEligibleRevenue:"Annual renewal-eligible revenue",renewalMarginPct:"Renewal contribution margin",
   pipelineValue:"Qualified pipeline",pipelinePeriodWeeks:"Pipeline observation weeks",
   pipelineRevenueConversionPct:"Pipeline-to-revenue expectation",
   pipelineAttributionPct:"Pipeline sensitivity factor"
