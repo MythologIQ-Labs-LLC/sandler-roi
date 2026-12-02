@@ -234,8 +234,8 @@ try{
    await evaluate('document.getElementById('+JSON.stringify("include-driver-"+driver)+').click()');
    assert.equal(await evaluate('document.getElementById("benefit").textContent'),benefitBefore);
  }
- await evaluate('document.querySelector("[data-workbench-nav=discover]").click()');
- await evaluate('document.querySelector("[data-edit-baseline=baselineRenewalRatePct]").click()');
+ await evaluate('Array.from(document.querySelectorAll(".assumption-group>.edit-assumptions")).find(b=>b.textContent.includes("renewal baseline")).click()');
+ assert.equal(await evaluate('document.body.dataset.stage'),"discover");
  assert.equal(await evaluate('document.activeElement.id'),"field-baselineRenewalRatePct");
  await editValue("baselineRenewalRatePct",80);
  await editValue("annualRenewalEligibleRevenue",1000000);
