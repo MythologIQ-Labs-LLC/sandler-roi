@@ -639,6 +639,46 @@ try{
  assert.equal(savedModel.evidence.avgDealValue.status,"unconfirmed",
   'revised baseline must not retain old customer confirmation');
  assert.equal(savedModel.inputs.monthlyFee,"");
+ // VIP design review routes must remain separate from actual customer workflows.
+ for(const width of [1440,390]){
+  await command('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
+  await command('Page.navigate',{url:'http://127.0.0.1:4174/concepts/'});
+  await until(()=>evaluate('document.querySelectorAll(".gallery-card").length===3'),'concept gallery');
+  assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,'gallery overflow');
+  const galleryShot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  await writeFile(join(output,'vip-gallery-'+width+'.png'),Buffer.from(galleryShot.data,'base64'));
+  for(const id of ['reserve','atelier','horizon']){
+   await evaluate('location.hash='+JSON.stringify(id));
+   await until(()=>evaluate('document.querySelector("#'+id+'").hidden===false'),'concept '+id);
+   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,id+' arrival overflow');
+   assert.equal(await evaluate('document.querySelectorAll("input,form").length'),0,'preview must not accept credentials');
+   await evaluate('document.querySelector(".skip").click()');
+   assert.equal(await evaluate('location.hash'), '#'+id,'skip preserves selected concept');
+   assert.equal(await evaluate('document.activeElement.id'),'main','skip moves focus');
+   await sleep(300);
+   const shot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+   await writeFile(join(output,'vip-'+id+'-arrival-'+width+'.png'),Buffer.from(shot.data,'base64'));
+   await evaluate('document.querySelector("#'+id+' [data-open]").click()');
+   assert.equal(await evaluate('document.querySelector("#'+id+' [data-view=workspace]").hidden'),false);
+   assert.equal(await evaluate('document.querySelectorAll("#'+id+' .tool").length'),5);
+   await evaluate('document.querySelector(".skip").click()');
+   assert.equal(await evaluate('document.querySelector("#'+id+' [data-view=workspace]").hidden'),false,'skip preserves workspace');
+   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,id+' workspace overflow');
+   await sleep(300);
+   const workShot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+   await writeFile(join(output,'vip-'+id+'-workspace-'+width+'.png'),Buffer.from(workShot.data,'base64'));
+   await evaluate('document.querySelector("#'+id+' [data-journey]").click()');
+   await evaluate('document.querySelector("#'+id+' [data-next]").click()');
+   assert.equal(await evaluate('document.querySelector("#'+id+' [data-stage-title]").textContent'),'Model');
+   await evaluate('document.querySelector("#'+id+' [data-prev]").click()');
+   assert.equal(await evaluate('document.querySelector("#'+id+' [data-stage-title]").textContent'),'Discover');
+   await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+   assert.equal(await evaluate('getComputedStyle(document.querySelector("#'+id+' [data-progress]")).transitionDuration'),'0s');
+   await command('Emulation.setEmulatedMedia',{features:[]});
+   await evaluate('location.hash="gallery"');
+   await until(()=>evaluate('document.querySelector("#gallery").hidden===false'),'back to gallery');
+  }
+ }
  assert.deepEqual(exceptions,[],'Unexpected browser JavaScript exceptions');
  console.log('REAL BROWSER ACCEPTANCE PASS: Chromium rendered geometry, 4 tabs, desktop scroll budget, mobile overflow, Present nav.');
 }finally{

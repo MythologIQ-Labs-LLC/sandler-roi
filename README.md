@@ -227,3 +227,8 @@ This invokes the repository's Node.js test suite. It does not run a browser usab
 The [cost and evidence implementation](src/evidence.mjs) introduces **fee-only versus expanded cost estimates** and **per-input source declarations**. Expanded cost inputs account for paid training time, monthly support, travel, technology, administration and other relevant expenses. Expanded inputs must be explicitly entered, including zero when appropriate. Source classifications remain self-declared and cannot certify realized ROI.
 
 **GitHub Pages delivery:** The site is published from `main` at https://mythologiq-labs-llc.github.io/sandler-roi/ through GitHub Pages. The PR validation workflow runs `npm test`, a static Pages preflight, and a loopback server smoke test. A successful Pages deployment confirms the publication, not Sandler branding approval, client-data security certification, or financial correctness.
+
+
+## Marin Sales Advisory VIP design review
+
+[Explore three independent concepts](https://mythologiq-labs-llc.github.io/sandler-roi/concepts/): The Reserve, The Atelier and The Horizon. Each includes an arrival screen, illustrative five-tool workspace and navigable motion preview. This public design gallery collects no information, is not authentication, and does not alter the existing applications. Production identity and access control are tracked in #18. Owner review precedes selection. No reliable active-human effort duration was available for this design phase; the provisional ledger remains unchanged, not an invoice.
