@@ -652,12 +652,17 @@ try{
    await until(()=>evaluate('document.querySelector("#'+id+'").hidden===false'),'concept '+id);
    assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,id+' arrival overflow');
    assert.equal(await evaluate('document.querySelectorAll("input,form").length'),0,'preview must not accept credentials');
+   await evaluate('document.querySelector(".skip").click()');
+   assert.equal(await evaluate('location.hash'), '#'+id,'skip preserves selected concept');
+   assert.equal(await evaluate('document.activeElement.id'),'main','skip moves focus');
    await sleep(300);
    const shot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
    await writeFile(join(output,'vip-'+id+'-arrival-'+width+'.png'),Buffer.from(shot.data,'base64'));
    await evaluate('document.querySelector("#'+id+' [data-open]").click()');
    assert.equal(await evaluate('document.querySelector("#'+id+' [data-view=workspace]").hidden'),false);
    assert.equal(await evaluate('document.querySelectorAll("#'+id+' .tool").length'),5);
+   await evaluate('document.querySelector(".skip").click()');
+   assert.equal(await evaluate('document.querySelector("#'+id+' [data-view=workspace]").hidden'),false,'skip preserves workspace');
    assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,id+' workspace overflow');
    await sleep(300);
    const workShot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
