@@ -1,0 +1,72 @@
+/* Canonical executive visual system. The page-specific styles own layout and behavior.
+   Preserve compact Workbench navigation and screen/print semantics. */
+:root{--marin-marine:#102b36;--marin-paper:#f5f6f3;--marin-ink:#17343f;--marin-gold:#d6bf8c;--marin-muted:#52676e;--marin-line:#d6deda;--marin-surface:#fff;--marin-type:"Segoe UI",Arial,sans-serif}
+@media screen{
+ body.marin-entry,body.marin-workspace,body.marin-survey,body.marin-workbench{background:var(--marin-paper);color:var(--marin-ink);font-family:var(--marin-type)}
+ .marin-lockup{display:flex;align-items:center;gap:12px;color:var(--marin-ink);text-decoration:none;flex-shrink:0}
+ .marin-lockup .mark{width:38px;height:38px;padding:5px;flex:none;color:#8a744b;border:1px solid #b6a17a;box-shadow:none}
+ .marin-lockup .marin-wordmark{font-size:20px;letter-spacing:.17em;line-height:1.05;font-weight:650}
+ .marin-lockup .marin-wordmark small{display:block;font-size:9px;letter-spacing:.12em;margin-top:5px;font-weight:550}
+ .marin-separator{display:block;width:1px;height:28px;background:var(--marin-line);flex:none}
+ .marin-vip{border:1px solid #b6a17a;border-radius:4px;padding:4px 10px;color:#715d38;font-size:11px;letter-spacing:.08em;font-weight:650}
+ .marin-workspace header{background:transparent;color:var(--marin-ink);padding:0 max(26px,calc((100vw - 1330px)/2))}
+ .marin-workspace .masthead{border:0;padding:22px 0}
+ .marin-workspace .edition{color:var(--marin-muted)}
+ .marin-workspace .welcome{background:var(--marin-marine);color:#f6f7f4;border-radius:12px;padding:32px 36px;max-width:none}
+ .marin-workspace .welcome h1{font-size:clamp(32px,4vw,54px);margin:0 0 12px;max-width:25ch}
+ .marin-workspace .welcome p{color:#c9d9d7;max-width:56ch}
+ .marin-workspace main,.marin-workspace footer{max-width:1382px}
+ .marin-workspace .tool{border:1px solid var(--marin-line);border-radius:10px;padding:24px;box-shadow:none;min-height:330px}
+ .marin-workspace .tool.featured{border-color:#819b9e}
+ .marin-workspace .tool-illustration{height:110px;background:#eef1eb;border-radius:5px}
+ .marin-workspace .featured .tool-illustration{background:var(--marin-marine)}
+ .marin-workspace .action,.marin-survey button.primary,.marin-workbench .btn-primary{background:var(--marin-marine);color:#fff;border-color:var(--marin-marine);border-radius:5px}
+ .marin-workspace .tool:not(.featured) .action{background:#fff;color:var(--marin-ink);border-color:#bccbc8}
+ .marin-workspace .featured .action:hover,.marin-survey button.primary:hover,.marin-workbench .btn-primary:hover{background:#245361;border-color:#245361}
+ .marin-workspace .tool:not(.featured) .action:hover{background:#f1f5f2}
+ .marin-survey .masthead,.marin-workbench .top{background:var(--marin-paper);color:var(--marin-ink);border-bottom:1px solid var(--marin-line);box-shadow:none}
+ .marin-survey .survey-brand{flex-wrap:wrap;gap:10px}
+ .marin-survey .wordmark,.marin-workbench .brand-product{color:var(--marin-ink);font-size:18px;font-weight:600;letter-spacing:-.025em}
+ .marin-survey .back-link,.marin-survey .local-note,.marin-workbench .brand-sub{color:var(--marin-muted)}
+ .marin-survey .intro{background:var(--marin-marine);color:#f6f7f4;border-radius:10px;padding:24px 26px}
+ .marin-survey .intro .eyebrow{color:var(--marin-gold)}
+ .marin-survey #step-description{color:#c9d9d7}
+ .marin-survey .progress{background:#52747a}
+ .marin-survey .progress #progress-fill{background:var(--marin-gold)}
+ .marin-survey .form-card,.marin-survey .aside{background:#fff;border-color:var(--marin-line);box-shadow:none;border-radius:10px}
+ .marin-workbench{--stable:var(--marin-marine);--ink:var(--marin-ink);--paper:var(--marin-paper);--muted:var(--marin-muted);--hairline:var(--marin-line);--fresh:var(--marin-gold)}
+ .marin-workbench .brand-wordmark.marin-lockup{width:auto;color:var(--marin-ink);gap:8px}
+ .marin-workbench .brand-wordmark.marin-lockup .mark{width:30px;height:30px;padding:3px}
+ .marin-workbench .brand-wordmark .marin-wordmark{font-size:17px}
+ .marin-workbench .brand-wordmark .marin-wordmark small{font-size:7px;margin-top:3px}
+ .marin-workbench .brand-divider{background:var(--marin-line)}
+ .marin-workbench .btn-dark{background:#fff;color:var(--marin-ink);border-color:#bccbc8}
+ .marin-workbench .btn-dark:hover{background:#e9efeb}
+ .marin-workbench .top :focus-visible{outline-color:#297a91}
+ .marin-workbench .card,.marin-workbench[data-stage="discover"] .side{border-color:var(--marin-line);border-radius:10px;box-shadow:none}
+ .marin-workbench .baseline-stage,.marin-workbench .validation-stage,.marin-workbench .reveal-stage{border-top-color:var(--marin-line)}
+ .marin-workbench .stage-intro h1{font-weight:600;color:var(--marin-ink)}
+ .marin-workbench .stage-intro p{color:var(--marin-muted)}
+ .marin-workbench .reveal-primary{background:var(--marin-marine);border-radius:8px}
+ .marin-workbench .reveal-primary span,.marin-workbench .reveal-primary small{color:#d8e5e1}
+ .marin-workbench .reveal-submetric{background:var(--marin-paper);border-color:var(--marin-line);border-radius:8px}
+ .marin-workbench .executive-brief{background:#fff;border:1px solid var(--marin-line);border-left:3px solid #ad925b;box-shadow:none;border-radius:8px}
+ .marin-workbench .bar-track{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),#a9b8b744 calc(25% - 1px),#a9b8b744 25%),#eef1eb}
+ .marin-workbench .bar-fill{background:#789ba1}
+ .marin-workbench .bar-row.active .bar-fill{background:#ad925b}
+ .marin-workbench .investment-row .bar-fill{background:transparent}
+ .marin-workbench .discover-switcher [role="tab"]{background:#f0f2ed;color:var(--marin-ink)}
+ .marin-workbench .discover-switcher [aria-selected="true"]{background:#f4eee0;border-color:#c9b58b}
+ .marin-workspace :focus-visible,.marin-survey :focus-visible,.marin-workbench :focus-visible{outline-color:#297a91}
+ .marin-workspace .featured .action:focus-visible,.marin-survey .intro :focus-visible{outline-color:#297a91}
+}
+@media screen and (max-width:720px){
+ .marin-workspace header{padding:0 16px}.marin-workspace .masthead{padding:16px 0}.marin-workspace .welcome{padding:24px}
+ .marin-lockup{gap:8px}.marin-lockup .mark{width:32px;height:32px}.marin-lockup .marin-wordmark{font-size:17px}.marin-lockup .marin-wordmark small{font-size:8px}
+ .marin-workspace .tool{min-height:0;padding:20px}.marin-workspace .tool-illustration{height:90px}
+ .marin-survey .intro{padding:20px}.marin-survey .wordmark,.marin-workbench .brand-product{font-size:15px}
+ .marin-workbench .brand-wordmark.marin-lockup .mark{width:26px;height:26px}
+ .marin-workbench .brand-wordmark .marin-wordmark{font-size:15px}
+ .marin-survey .local-note{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

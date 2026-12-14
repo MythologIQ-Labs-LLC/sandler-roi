@@ -4,7 +4,7 @@ import {dirname,join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
-const assets=["concepts/index.html","concepts/concepts.css","concepts/concepts.mjs",".nojekyll","index.html","workbench.html","src/marin-entry.css","src/app.mjs","src/roi.mjs","src/evidence.mjs","src/csv-import.mjs","src/story.mjs","src/customer-copy.mjs","src/customer-files.mjs","src/feedback.mjs","src/feedback-archive.mjs","src/workbench.css","src/intake-contract.mjs","src/intake-bridge.mjs","src/intake-handoff.mjs","tools/index.html","tools/tools.css","survey/index.html","survey/survey.css","survey/survey.mjs"];
+const assets=["concepts/index.html","concepts/concepts.css","concepts/concepts.mjs",".nojekyll","index.html","workbench.html","src/marin-entry.css","src/marin-executive.css","src/app.mjs","src/roi.mjs","src/evidence.mjs","src/csv-import.mjs","src/story.mjs","src/customer-copy.mjs","src/customer-files.mjs","src/feedback.mjs","src/feedback-archive.mjs","src/workbench.css","src/intake-contract.mjs","src/intake-bridge.mjs","src/intake-handoff.mjs","tools/index.html","tools/tools.css","survey/index.html","survey/survey.css","survey/survey.mjs"];
 for(const name of assets){
   const info=await stat(join(root,name));
   assert.ok(info.isFile(),"Pages asset must exist: "+name);
@@ -48,3 +48,9 @@ for(const [key,value] of expected){
 }
 assert.match(entry,/Illustrative only/);assert.match(entry,/All figures are modeled, not achieved/);
 console.log("Marin welcome exhibit: default scenario amounts and proportional bars verified");
+
+// Shared visual system must ship on all customer-facing documents.
+for(const [path,href] of [["index.html","./src/marin-executive.css"],["workbench.html","./src/marin-executive.css"],["tools/index.html","../src/marin-executive.css"],["survey/index.html","../src/marin-executive.css"]]){
+ const content=await readFile(join(root,path),"utf8");assert.ok(content.includes('href="'+href+'"'),"Missing executive stylesheet: "+path);
+}
+console.log("Executive visual system: all four customer-facing documents linked");

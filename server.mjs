@@ -7,6 +7,7 @@ const root=dirname(fileURLToPath(import.meta.url));
 const files={
   "/":"index.html", "/index.html":"index.html",
   "/workbench.html":"workbench.html", "/src/marin-entry.css":"src/marin-entry.css",
+  "/src/marin-executive.css":"src/marin-executive.css",
   "/concepts/":"concepts/index.html", "/concepts/index.html":"concepts/index.html",
   "/concepts/concepts.css":"concepts/concepts.css", "/concepts/concepts.mjs":"concepts/concepts.mjs",
   "/tools/":"tools/index.html", "/tools/index.html":"tools/index.html",
