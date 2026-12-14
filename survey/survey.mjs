@@ -154,7 +154,7 @@ $("open-in-workbench").addEventListener("click",()=>{
   // Same-tab navigation preserves this origin's sessionStorage. The workbench
   // consumes it once and shows the normal import review before any replacement.
   dirty=false;
-  window.location.assign("../?intakeHandoff=1");
+  window.location.assign("../workbench.html?intakeHandoff=1");
  }catch(err){
   status("Unable to open Workbench directly: "+err.message+" You can download the intake JSON instead.");
  }

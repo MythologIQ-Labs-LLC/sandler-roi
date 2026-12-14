@@ -238,3 +238,7 @@ The [cost and evidence implementation](src/evidence.mjs) introduces **fee-only v
 ### Proposal efficiency sensitivity
 
 Optional future annual proposal count and average order value let representatives compare fewer, better-qualified proposals with the existing baseline. The workbench shows signed revenue and contribution differences separately in Present; they never increase the aggregate ROI. Blank targets keep entered baselines, not zero. Pricing and major-account operating hypotheses now appear alongside conversion and ramp assumptions. No reliable measured active-human duration is available for this development batch; the effort ledger remains provisional and unchanged.
+
+## Marin Sales Advisory VIP pilot entry
+
+The root route is the Marin-branded arrival with links to the toolkit and [ROI Workbench](workbench.html). The Reserve direction is applied across the tools. Use `workbench.html?devFeedback=1` for authorized development feedback. Existing JSON/CSV schemas and formulas remain compatible. The survey handoff now targets `workbench.html`. Netlify builds only the explicit runtime allowlist in `dist/`; concept previews, internal documentation, tests and repository metadata are excluded. GitHub Pages remains a public demo, not protected client storage. Netlify visitor authentication is configured independently; the static arrival does not collect passwords or create accounts. No new measured active-human duration was available; the ledger remains unchanged.

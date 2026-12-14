@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'workbench.html'
+      - 'tools/**'
+      - 'netlify.toml'
       - 'src/**'
       - 'survey/**'
       - 'tests/**'
@@ -32,6 +35,8 @@ jobs:
         run: npm test
       - name: Validate static GitHub Pages payload
         run: npm run check:pages
+      - name: Verify Netlify publish payload
+        run: npm run build:netlify
       - name: Chromium Discover layout and navigation acceptance
         run: npm run test:browser
       - name: Upload visual browser evidence
@@ -51,7 +56,10 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/ -o /tmp/sandler-roi.html; then break; fi
             sleep 1
           done
-          grep -q 'Sandler ROI Workbench' /tmp/sandler-roi.html
+          grep -q 'Marin Sales Advisory VIP' /tmp/sandler-roi.html
+          curl -fsS http://127.0.0.1:4173/workbench.html -o /tmp/marin-workbench.html
+          grep -q 'Marin Sales Advisory VIP | ROI Workbench' /tmp/marin-workbench.html
+          curl -fsS http://127.0.0.1:4173/src/marin-entry.css -o /dev/null
           curl -fsS http://127.0.0.1:4173/src/roi.mjs -o /dev/null
           curl -fsS http://127.0.0.1:4173/src/evidence.mjs -o /dev/null
           curl -fsS http://127.0.0.1:4173/src/csv-import.mjs -o /dev/null

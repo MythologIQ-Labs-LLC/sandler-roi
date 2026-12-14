@@ -121,7 +121,7 @@ try{
   'navVisible:getComputedStyle(document.querySelector(".journey")).display!=="none"};})()');
  await command('Page.enable');await command('Runtime.enable');
  await command('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
- await command('Page.navigate',{url:'http://127.0.0.1:4174/?devFeedback=1'});
+ await command('Page.navigate',{url:'http://127.0.0.1:4174/workbench.html?devFeedback=1'});
  await until(async()=>await evaluate('document.body.dataset.stage==="discover"&&document.getElementById("cost")?.textContent==="$79,200"')===true,
   'ROI Workbench app initialization');
  let measurements=await sample();
@@ -542,18 +542,31 @@ try{
  assert.doesNotMatch(JSON.stringify(manifest),/Demo Customer|79200/,'feedback must not capture customer data');
  await evaluate('document.getElementById("feedback-exit").click()');
  // The normal customer URL must not expose development feedback controls.
- await command('Page.navigate',{url:'http://127.0.0.1:4174/'});
+ await command('Page.navigate',{url:'http://127.0.0.1:4174/workbench.html'});
  const hiddenByDefault=await until(async()=>evaluate('document.readyState==="complete"&&'+
    'document.getElementById("feedback-toggle")?.hidden===true'),"feedback hidden without development URL");
  assert.equal(hiddenByDefault,true);
 
- // Toolkit selector is its own static entry point; legacy workbench bookmarks still work.
+ // Branded arrival and functional tool navigation; never a local credential form.
+ for(const width of [1440,390]){
+  await command('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width===390});
+  await command('Page.navigate',{url:'http://127.0.0.1:4174/'});
+  await until(()=>evaluate('!!document.getElementById("enter-workspace")&&document.readyState==="complete"'),'Marin arrival loaded');
+  assert.equal(await evaluate('document.querySelectorAll("form,input").length'),0);
+  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+2'),'arrival horizontal overflow');
+  const shot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  await writeFile(join(output,'marin-arrival-'+width+'.png'),Buffer.from(shot.data,'base64'));
+  await evaluate('document.getElementById("enter-workspace").click()');
+  await until(()=>evaluate('document.querySelectorAll(".tool").length===2'),'arrival workspace link');
+ }
+ await command('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ // Toolkit selector is its own static entry point.
  await command('Page.navigate',{url:'http://127.0.0.1:4174/tools/'});
  const toolsReady=await until(async()=>evaluate('document.querySelectorAll(".tool").length===2'),
    'tool selector loaded');
  assert.equal(toolsReady,true);
  assert.equal(await evaluate('Array.from(document.querySelectorAll(".tool a")).some(a=>a.getAttribute("href")==="../survey/")'),true);
- assert.equal(await evaluate('Array.from(document.querySelectorAll(".tool a")).some(a=>a.getAttribute("href")==="../")'),true);
+ assert.equal(await evaluate('Array.from(document.querySelectorAll(".tool a")).some(a=>a.getAttribute("href")==="../workbench.html")'),true);
  const toolsScreenshot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
  await writeFile(join(output,'tool-selector-desktop.png'),Buffer.from(toolsScreenshot.data,'base64'));
  await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
@@ -658,7 +671,7 @@ try{
  assert.ok(await evaluate('Array.from(document.querySelectorAll("#evidence-register input")).some(el=>el.maxLength===2048)'),
    'Workbench source editor must retain complete published citation length');
  // Saved-file fallback is independent of session handoff.
- await command('Page.navigate',{url:'http://127.0.0.1:4174/'});
+ await command('Page.navigate',{url:'http://127.0.0.1:4174/workbench.html'});
  const workbenchReady=await until(async()=>evaluate('!!document.getElementById("import-intake-file")&&!!document.getElementById("field-prospect")'),
    'workbench ready for survey handoff');
  assert.equal(workbenchReady,true);

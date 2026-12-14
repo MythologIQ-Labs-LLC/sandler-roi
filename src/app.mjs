@@ -92,7 +92,7 @@ function setStep(key){
 
 const inputSpecs = {
   prospect:["Customer name or organization","text","Person or organization whose figures are being modeled"],
-  consultant:["Sandler representative","text","Person presenting"],
+  consultant:["Advisory representative","text","Person presenting"],
   monthlyFee:["Monthly program fee","number","USD / month"],
   programMonths:["Evaluation period","number","Months; modeled benefits are prorated"],
   setupFee:["One-time implementation cost","number","USD"],

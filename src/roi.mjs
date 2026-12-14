@@ -1,6 +1,6 @@
 /* Sandler ROI Workbench calculation engine. No network, dependencies, or hidden business rules. */
 export const DEFAULT_INPUTS = {
-  prospect: "Sample customer", consultant: "Sandler representative",
+  prospect: "Sample customer", consultant: "Marin advisory representative",
   monthlyFee: 6600, programMonths: 12, setupFee: 0, participantCount: 12,
   costMode: "fees",
   trainingHoursPerPerson: "", participantHourlyCost: "", additionalMonthlyCost: "",

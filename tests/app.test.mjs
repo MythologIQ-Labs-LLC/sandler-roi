@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 
 test("representative UI integration: cost scope, sourcing, export and legacy import", async t=>{
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../workbench.html",import.meta.url),"utf8");
   const elements=new Map(),downloads=[],urls=new Map();
   function createNode(tag){
     const n={tag,children:[],listeners:{},attributes:{},dataset:{},style:{},value:"",
