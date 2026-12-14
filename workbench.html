@@ -263,6 +263,13 @@
         <div id="assumptions" class="two"></div>
         <p id="model-renewal-note" class="section-note" role="status"></p>
         <p id="model-proposal-note" class="section-note" role="status"></p>
+        <details class="outlook-editor">
+          <summary>Executive brief and conservative two-year outlook (optional)</summary>
+          <h3>Customer priorities</h3><div id="decision-context-fields" class="two"></div>
+          <h3>Separate annual assumptions</h3>
+          <p class="section-note">Enter each year's total investment and share of the conservative annual modeled contribution. The outlook uses the Conservative scenario regardless of the selected scenario. Blank means unknown; enter zero explicitly when appropriate. No automatic carryover or compounding.</p>
+          <div id="outlook-fields" class="two"></div>
+        </details>
       </section>
 
       <section class="card panel validation-stage" data-workbench-step="compare" aria-labelledby="review-title">
@@ -313,6 +320,27 @@
         <div class="eyebrow">Executive conversation summary</div>
         <h2 id="pitch-title" style="margin-bottom:10px">The customer's business case</h2>
         <p id="pitch-text" style="margin-bottom:12px"></p>
+        <div class="brief-context">
+          <div><h3>Business challenges</h3><p id="brief-challenges">Not recorded</p></div>
+          <div><h3>Business objectives</h3><p id="brief-objectives">Not recorded</p></div>
+        </div>
+        <h3>Conservative investment outlook</h3>
+        <p class="section-note">Annual contribution reference: <strong id="outlook-reference">Needs input</strong>. Each year uses its own entered investment and share of this reference, after the original driver realization and overlap adjustments. No continuation of account or ramp benefits is presumed.</p>
+        <div class="outlook-table-wrap"><table class="outlook-table" aria-label="Conservative year one and cumulative two-year outlook">
+          <thead><tr><th scope="col">Measure</th><th scope="col">Year 1</th><th scope="col">Year 2</th><th scope="col">Two years total</th></tr></thead><tbody>
+          <tr><th scope="row">Modeled contribution</th><td id="outlook-y1-contribution">Needs input</td><td id="outlook-y2-contribution">Needs input</td><td id="outlook-total-contribution">Needs input</td></tr>
+          <tr><th scope="row">Investment</th><td id="outlook-y1-investment">Needs input</td><td id="outlook-y2-investment">Needs input</td><td id="outlook-total-investment">Needs input</td></tr>
+          <tr><th scope="row">Net benefit</th><td id="outlook-y1-net">Needs input</td><td id="outlook-y2-net">Needs input</td><td id="outlook-total-net">Needs input</td></tr>
+          <tr><th scope="row">Modeled ROI</th><td id="outlook-y1-roi">Needs input</td><td id="outlook-y2-roi">Needs input</td><td id="outlook-total-roi">Needs input</td></tr>
+          </tbody></table></div>
+        <p class="section-note" id="outlook-status" role="status"></p>
+        <h3>Cost of inaction · alternative view</h3>
+        <p class="section-note">If current performance remains unchanged, modeled incremental improvement is zero. The potential contribution forgone is not a measured loss, a cash saving or an extra benefit to add to ROI. This comparison assumes no other change in the business.</p>
+        <div class="brief-context">
+          <div><h3>Year 1 potential contribution forgone</h3><strong id="inaction-y1">Needs input</strong></div>
+          <div><h3>Two years potential contribution forgone</h3><strong id="inaction-total">Needs input</strong></div>
+        </div>
+        <h3>Next decision</h3><p id="brief-decision"></p>
         <p id="pitch-caveat" class="small"></p>
       </section>
       <section class="card panel compare-stage" data-workbench-step="present">

@@ -70,3 +70,19 @@
  .marin-survey .local-note{text-align:left}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Executive decision brief and independent horizon exhibit. */
+.outlook-editor{border:1px solid #d6deda;border-radius:8px;padding:14px;margin-top:18px;background:#f5f6f3}
+.outlook-editor summary{cursor:pointer;color:#17343f;font-weight:650}
+.outlook-editor[open] summary{margin-bottom:14px}
+.outlook-editor h3,.executive-brief h3{font-size:14px;line-height:1.4;margin:14px 0 7px;color:#17343f}
+.brief-context{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.brief-context>div{border:1px solid #d6deda;border-radius:6px;padding:12px;background:#f5f6f3;overflow-wrap:anywhere;min-width:0}
+.brief-context h3{margin:0 0 6px}.brief-context p{margin:0;font-size:13px}
+.brief-context strong{font-size:18px;font-variant-numeric:tabular-nums}
+.outlook-table-wrap{max-width:100%;overflow-x:auto}.outlook-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.outlook-table th,.outlook-table td{text-align:right;padding:9px 8px;border-bottom:1px solid #d6deda}
+.outlook-table th:first-child{text-align:left}.outlook-table thead{background:#f0f2ed;color:#52676e}.outlook-table td:last-child{background:#f4eee0;font-weight:650}
+.executive-brief>h3{margin-top:18px}.executive-brief p{overflow-wrap:anywhere}
+@media(max-width:550px){.brief-context{grid-template-columns:1fr}.outlook-table th,.outlook-table td{padding:6px 4px;font-size:10px;overflow-wrap:anywhere}}
+@media print{.outlook-editor{display:none!important}.outlook-table-wrap{overflow:visible}.outlook-table{font-size:9pt}.brief-context>div{padding:7px}.brief-context{gap:6px}.executive-brief h3{font-size:11pt}.outlook-table tr{break-inside:avoid}}

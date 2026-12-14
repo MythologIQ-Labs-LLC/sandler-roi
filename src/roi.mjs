@@ -3,6 +3,8 @@ export const DEFAULT_INPUTS = {
   prospect: "Sample customer", consultant: "Marin advisory representative",
   monthlyFee: 6600, programMonths: 12, setupFee: 0, participantCount: 12,
   costMode: "fees",
+  yearOneInvestment: "", yearOneBenefitPct: "", yearTwoInvestment: "", yearTwoBenefitPct: "",
+  businessChallenges: "", businessObjectives: "",
   trainingHoursPerPerson: "", participantHourlyCost: "", additionalMonthlyCost: "",
   travelCost: "", technologyCost: "", adminCost: "", otherCost: "",
   discountedRevenue: 8000000, priceProfitFlowPct: 100,
@@ -23,6 +25,7 @@ export const DEFAULT_ACTIVE = { pricing: true, wins: true, accounts: true, ramp:
 // imprecise dollar amounts after JavaScript Number loses integer precision.
 const MAX_MODELED_DOLLARS=1e15;
 const BOUNDS = {
+  yearOneInvestment:[0,1e15],yearTwoInvestment:[0,1e15],yearOneBenefitPct:[0,100],yearTwoBenefitPct:[0,100],
   monthlyFee:[0,1e11], programMonths:[1,60], setupFee:[0,1e11], participantCount:[1,1e6],
   trainingHoursPerPerson:[0,10000], participantHourlyCost:[0,1e6], additionalMonthlyCost:[0,1e11],
   travelCost:[0,1e12], technologyCost:[0,1e12], adminCost:[0,1e12], otherCost:[0,1e12],
@@ -280,3 +283,36 @@ export function calculateProposalSensitivity(input,scenario){
 
 export const MONEY = value=>value===null?"Needs input":new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(value);
 export const PERCENT = value=>value===null?"Needs input":value.toFixed(1)+"%";
+
+/** Independent conservative horizon exhibit. Annual core contribution is a reference
+ * run rate, not a year-two forecast. Each year uses an explicit user-entered
+ * fraction of that reference and total investment; no carryover or compounding.
+ * Foregone contribution is a hypothetical alternative, not an observed loss.
+ * Never added to the selected-period ROI or separate sensitivities.
+ */
+export function calculateConservativeOutlook(input,conservative,enabled=DEFAULT_ACTIVE){
+  const annual=calculate({...input,programMonths:12,costMode:"fees",monthlyFee:0,setupFee:0},conservative,enabled);
+  const reference=annual.complete?annual.benefit:null;
+  const problems=[];
+  if(reference===null)problems.push({field:"annualReference",message:"Complete the conservative operating assumptions"});
+  function year(n){
+    const prefix=n===1?"yearOne":"yearTwo";
+    const investment=parseValue(input[prefix+"Investment"],prefix+"Investment");
+    const fraction=parseValue(input[prefix+"BenefitPct"],prefix+"BenefitPct");
+    for(const [key,value] of [[prefix+"Investment",investment],[prefix+"BenefitPct",fraction]])if(value.error)problems.push({field:key,message:value.error});
+    const contribution=reference===null||fraction.value===null?null:reference*fraction.value/100;
+    return outcome(contribution,investment.value);
+  }
+  function outcome(contribution,investment){
+    const complete=contribution!==null&&investment!==null&&[contribution,investment].every(n=>Number.isFinite(n)&&n>=0&&n<=MAX_MODELED_DOLLARS);
+    if(!complete)return {complete:false,contribution:null,investment,net:null,roi:null,foregoneContribution:null};
+    const net=contribution-investment;
+    const roi=investment===0?null:net/investment*100;
+    if(roi!==null&&!Number.isFinite(roi))return {complete:false,contribution:null,investment,net:null,roi:null,foregoneContribution:null};
+    return {complete:true,contribution,investment,net,roi,foregoneContribution:contribution};
+  }
+  const yearOne=year(1),yearTwo=year(2);
+  const cumulative=yearOne.complete&&yearTwo.complete?outcome(yearOne.contribution+yearTwo.contribution,yearOne.investment+yearTwo.investment):outcome(null,null);
+  if(yearOne.complete&&yearTwo.complete&&!cumulative.complete)problems.push({field:"cumulative",message:"Combined outlook exceeds supported precision range"});
+  return {reference,yearOne,yearTwo,cumulative,problems,includesInSelectedRoi:false};
+}

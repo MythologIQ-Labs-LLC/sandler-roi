@@ -46,3 +46,7 @@ Q33–39: standalone financial exposure from hiring mistakes; optional merged me
 ## Release gate
 
 John must be able to understand and forward an internally consistent brief without guidance, run the pilot with authorized access, and distinguish sample assumptions from customer data. No newly invented billable time or deployment surcharge. A green CI alone is not customer acceptance.
+
+## Implementation checkpoint: conservative outlook
+
+ROI-01: executive brief now includes entered business challenges/objectives, the existing selected-period narrative, a conservative horizon comparison, a proposed inaction view and next decision. Standalone print qualification remains outstanding. ROI-02/03: independent conservative annual reference, explicit year-one/year-two cost and realization inputs, cumulative net/ROI and non-additive foregone contribution implemented. John has not approved the unchanged-baseline definition or year-two assumptions. All new numeric fields are blank by default. No changes to combined selected-period ROI. Full native/browser qualification and customer acceptance remain open.

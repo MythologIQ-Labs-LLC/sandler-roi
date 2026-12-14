@@ -1,4 +1,4 @@
-import { DEFAULT_INPUTS, SCENARIOS, DEFAULT_ACTIVE, calculate, calculatePipelineBridge, parseValue, MONEY, PERCENT } from "./roi.mjs";
+import { DEFAULT_INPUTS, SCENARIOS, DEFAULT_ACTIVE, calculate, calculatePipelineBridge, calculateConservativeOutlook, parseValue, MONEY, PERCENT } from "./roi.mjs";
 import { BASELINE_FIELDS, EVIDENCE_STATUSES, MAX_EVIDENCE_SOURCE_LENGTH, defaultEvidence, normalizeEvidence, requiredEvidenceKeys, assessEvidence } from "./evidence.mjs";
 import { CSV_FIELDS, CSV_LABELS, CSV_TEMPLATE_HEADERS, prepareCSV, suggestMapping, mappedCSVPreview, buildCSVImport } from "./csv-import.mjs";
 import {behaviorJourney} from "./story.mjs";
@@ -97,6 +97,12 @@ const inputSpecs = {
   programMonths:["Evaluation period","number","Months; modeled benefits are prorated"],
   setupFee:["One-time implementation cost","number","USD"],
   participantCount:["People trained","number","For proposal context"],
+  yearOneInvestment:["Year one total investment","number","USD, include applicable one-time and recurring costs"],
+  yearOneBenefitPct:["Year one share of annual reference","number","0–100%; explicit realization assumption"],
+  yearTwoInvestment:["Year two total investment","number","USD; include only costs applicable in year two"],
+  yearTwoBenefitPct:["Year two share of annual reference","number","0–100%; do not assume continued benefits"],
+  businessChallenges:["Business challenges","text","Customer-stated; optional"],
+  businessObjectives:["Business objectives","text","Customer-stated; optional"],
   trainingHoursPerPerson:["Hours of training per person","number","Total paid hours during the modeled period"],
   participantHourlyCost:["Hourly employee cost","number","Loaded hourly rate in USD"],
   additionalMonthlyCost:["Other recurring monthly costs","number","Additional monthly program costs in USD"],
@@ -229,6 +235,9 @@ function renderFields(){
   for(const key of ["prospect","consultant"]) field(key,$("identity-fields"),inputs,(k,v)=>{inputs[k]=v;},inputSpecs);
   for(const key of ["monthlyFee","programMonths","setupFee","participantCount"]) field(key,$("cost-fields"),inputs,(k,v)=>{inputs[k]=v;},inputSpecs);
   renderCostMode();
+  $("outlook-fields").replaceChildren();$("decision-context-fields").replaceChildren();
+  for(const key of ["yearOneInvestment","yearOneBenefitPct","yearTwoInvestment","yearTwoBenefitPct"])field(key,$("outlook-fields"),inputs,(k,v)=>{inputs[k]=v;},inputSpecs);
+  for(const key of ["businessChallenges","businessObjectives"])field(key,$("decision-context-fields"),inputs,(k,v)=>{inputs[k]=v;},inputSpecs);
   for(const group of groups){
     const det=document.createElement("details");det.open=group.title==="Pricing discipline";
     const summary=document.createElement("summary");summary.textContent=group.title;
@@ -581,6 +590,20 @@ function render(){
   put("pitch-text",result.complete
     ? "For "+client+", the "+scenario.label.toLowerCase()+" scenario models "+MONEY(result.benefit)+" of financial value over "+inputs.programMonths+" months, against a "+MONEY(result.cost)+" "+(result.costMode==="fees"?"program-fee-only":"expanded user-declared")+" investment. That implies "+MONEY(result.net)+" in net modeled value and "+(result.roi===null?"an undefined ROI because cost is zero":PERCENT(result.roi)+" ROI")+". These are discussion assumptions, not historical performance."
     : "Enter the missing financial baselines and assumptions to build a complete, customer-specific ROI comparison. No total ROI is presented while an included driver remains unverified.");
+  const outlook=calculateConservativeOutlook(inputs,scenarios.conservative,active);
+  const outlookMoney=v=>v===null?"Needs input":MONEY(v);
+  const outlookRoi=row=>!row.complete?"Needs input":row.roi===null?"N/A (zero investment)":PERCENT(row.roi);
+  put("outlook-reference",outlookMoney(outlook.reference));
+  put("brief-challenges",typeof inputs.businessChallenges==="string"&&inputs.businessChallenges.trim()?inputs.businessChallenges.trim():"Not recorded");
+  put("brief-objectives",typeof inputs.businessObjectives==="string"&&inputs.businessObjectives.trim()?inputs.businessObjectives.trim():"Not recorded");
+  for(const [key,row] of [["y1",outlook.yearOne],["y2",outlook.yearTwo],["total",outlook.cumulative]]){
+    for(const field of ["contribution","investment","net"])put("outlook-"+key+"-"+field,outlookMoney(row[field]));
+    put("outlook-"+key+"-roi",outlookRoi(row));
+  }
+  put("inaction-y1",outlookMoney(outlook.yearOne.foregoneContribution));
+  put("inaction-total",outlookMoney(outlook.cumulative.foregoneContribution));
+  put("outlook-status",outlook.cumulative.complete?"Both years modeled using separately entered assumptions.":"Incomplete outlook: "+outlook.problems.map(p=>(inputSpecs[p.field]?.[0]||p.field)+": "+p.message).join("; "));
+  put("brief-decision",!result.complete?"Confirm missing operating assumptions and investment before evaluating the business case.":!proof.declarationsComplete?"Review illustrative or unconfirmed inputs before making an investment decision.":"Review the proposed investment, assumptions and unresolved overlap with the customer. A decision remains with the customer.");
   put("pitch-caveat","Use customer-confirmed baselines. "+proof.illustrative.length+" inputs illustrative and "+proof.unconfirmed.length+
     " unconfirmed. Evidence classifications are user-declared, never independently verified. Training outcomes depend on adoption and external conditions. Deduction for overlapping win-rate and major-account value: "+scenario.overlapPct+"%. Evidence notes: "+(inputs.notes||"Not provided."));
 }
@@ -646,7 +669,7 @@ function drawCSVMapping(){
 
 function snapshot(){
   const result=calculate(inputs,scenarios[selected],active);
-  return {schema:"sandler-roi/3",savedAt:new Date().toISOString(),selected,inputs,scenarios,active,evidence,intake:intakeRecord,calculated:result};
+  return {schema:"sandler-roi/3",savedAt:new Date().toISOString(),selected,inputs,scenarios,active,evidence,intake:intakeRecord,calculated:result,outlook:calculateConservativeOutlook(inputs,scenarios.conservative,active)};
 }
 function download(filename,content,type){
   const blob=new Blob([content],{type}),url=URL.createObjectURL(blob);
@@ -671,6 +694,10 @@ $("export-csv").addEventListener("click",()=>{
   for(const [name,part] of Object.entries(r.parts))rows.push([name+" value",part.value], [name+" status",part.status]);
   rows.push(["Renewal included in ROI",false],["Renewal modeled rate percent",r.renewal.possibleRate],["Incremental retained revenue",r.renewal.retainedRevenue],["Renewal contribution (separate)",r.renewal.contribution]);
   rows.push(["Proposal sensitivity included in ROI",false],["Proposal sensitivity baseline revenue",r.proposal.baselineRevenue],["Proposal sensitivity modeled revenue",r.proposal.targetRevenue],["Proposal sensitivity revenue change",r.proposal.revenueDelta],["Proposal sensitivity contribution change",r.proposal.contributionDelta]);
+  const outlook=calculateConservativeOutlook(inputs,scenarios.conservative,active);
+  rows.push(["Conservative annual reference contribution",outlook.reference],["Outlook included in selected ROI",false]);
+  for(const [name,row] of [["Year one",outlook.yearOne],["Year two",outlook.yearTwo],["Cumulative two-year",outlook.cumulative]])
+    for(const [key,value] of Object.entries(row))rows.push([name+" "+key,value]);
   for(const [name,value] of Object.entries(scenarios[selected]))rows.push(["Assumption "+name,value]);
   for(const [name,value] of Object.entries(inputs))rows.push(["Input "+(name==="prospect"?"customer":name),value]);
   for(const [name,record] of Object.entries(evidence)){
