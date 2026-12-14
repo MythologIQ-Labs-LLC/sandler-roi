@@ -581,6 +581,8 @@ try{
  assert.equal(toolsReady,true);
  assert.equal(await evaluate('Array.from(document.querySelectorAll(".tool a")).some(a=>a.getAttribute("href")==="../survey/")'),true);
  assert.equal(await evaluate('Array.from(document.querySelectorAll(".tool a")).some(a=>a.getAttribute("href")==="../workbench.html")'),true);
+ assert.equal(await evaluate('Array.from(document.querySelectorAll(".tool a")).some(a=>a.getAttribute("href")==="../workbench.html?start=manual")'),true);
+ assert.equal(await evaluate('Array.from(document.querySelectorAll(".tool a")).some(a=>a.getAttribute("href")==="../workbench.html?start=import")'),true);
  const toolsScreenshot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
  await writeFile(join(output,'tool-selector-desktop.png'),Buffer.from(toolsScreenshot.data,'base64'));
  await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});

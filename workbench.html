@@ -142,7 +142,7 @@
     <div class="top-actions no-print">
       <a class="btn btn-dark" href="./tools/">All tools</a>
       <a class="btn btn-dark" href="./survey/" target="_blank" rel="noopener">Customer intake survey</a>
-      <button type="button" id="reset" class="btn btn-dark">Reset example</button>
+      <button type="button" id="start-case" class="btn btn-dark">Start or open a case</button><button type="button" id="reset" class="btn btn-dark">Reset example</button>
       <button type="button" id="present" class="btn btn-primary" aria-pressed="false">Present case</button>
       <button type="button" id="feedback-toggle" class="btn btn-dark" aria-pressed="false" aria-controls="feedback-panel" hidden>Feedback mode</button>
       <details class="toolbar-menu" id="file-menu"><summary class="btn btn-dark">Work &amp; reports</summary><div class="toolbar-menu-content">
@@ -199,7 +199,7 @@
       </div></nav>
       <section class="card panel" id="panel-engagement" role="tabpanel" aria-labelledby="tab-engagement" tabindex="0" data-discover-panel="engagement">
         <h2>Customer &amp; investment</h2>
-        <p class="small" style="margin:4px 0 10px">Illustrative defaults. Replace with the customer's figures.</p>
+        <p class="small" id="intake-path-label" style="margin:4px 0 10px">Example · not customer data</p>
         <p class="small" id="mode-notice"></p><button type="button" id="quick-start" class="btn no-print" hidden>Start blank quick case</button>
         <div class="stack" id="identity-fields"></div>
         <div class="divider"></div>
@@ -429,6 +429,16 @@
     </main>
   </div>
 
+  <dialog id="start-case-dialog" class="customer-files-dialog no-print" aria-labelledby="start-case-title">
+    <div class="customer-files-heading"><h2 id="start-case-title">How would you like to begin?</h2><button type="button" class="btn" id="start-close">Close</button></div>
+    <p class="section-note">Choose the information you already have. Your current work stays in place until you confirm a replacement.</p>
+    <div class="intake-choices"><a class="journey-choice" href="./survey/" target="_blank" rel="noopener"><strong>Start discovery survey</strong><span>Answer guided questions, then review your answers.</span></a>
+    <button class="journey-choice" type="button" id="start-manual"><strong>Enter figures · quick case</strong><span>Start with the key figures for a basic business case.</span></button>
+    <button class="journey-choice" type="button" id="start-full"><strong>Enter figures · detailed case</strong><span>Explore pricing, accounts and sales team changes.</span></button>
+    <button class="journey-choice" type="button" id="start-backup"><strong>Open saved Workbench file</strong><span>Continue a case saved as JSON.</span></button>
+    <button class="journey-choice" type="button" id="start-intake"><strong>Open saved discovery answers</strong><span>Review answers saved as a discovery JSON file.</span></button>
+    <button class="journey-choice" type="button" id="start-csv"><strong>Import a spreadsheet</strong><span>Choose a CSV file and match its columns.</span></button></div>
+  </dialog>
   <dialog id="customer-files-dialog" class="customer-files-dialog" aria-labelledby="customer-files-title">
     <div class="customer-files-heading">
       <div><div class="eyebrow">Saved customer work</div><h2 id="customer-files-title">Customer files</h2></div>

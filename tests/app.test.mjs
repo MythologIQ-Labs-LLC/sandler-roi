@@ -397,6 +397,14 @@ test("representative UI integration: cost scope, sourcing, export and legacy imp
       assert.equal(document.body.dataset.modelMode,"quick");
       mode.value="comprehensive";await mode.trigger("change");
     });
+    await t.test("manual entry clears example inputs and assumptions",async()=>{
+      await elements.get("start-manual").trigger("click");assert.equal(document.body.dataset.modelMode,"quick");
+      assert.match(elements.get("intake-path-label").textContent,/Manual entry/);
+      await elements.get("export-json").trigger("click");const s=JSON.parse(await downloads.at(-1).blob.text());
+      assert.equal(s.inputs.annualProposals,"");assert.equal(s.inputs.monthlyFee,"");assert.equal(s.calculated.complete,false);
+      for(const scenario of Object.values(s.scenarios))for(const [k,v] of Object.entries(scenario))if(k!=="label")assert.equal(v,"");
+      await elements.get("reset").trigger("click");assert.match(elements.get("intake-path-label").textContent,/Example/);
+    });
     await t.test("print action opens the customer-facing presentation step",async()=>{
       await steps[1].trigger("click");
       await elements.get("print").trigger("click");

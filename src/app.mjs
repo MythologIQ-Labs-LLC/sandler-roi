@@ -16,6 +16,7 @@ let scenarios=clone(SCENARIOS);
 let active=clone(DEFAULT_ACTIVE);
 let selected="expected";
 let modelMode="comprehensive";
+let intakePath="example";
 const effective=(scenario)=>modelConfiguration(modelMode,scenario,active);
 const modelResult=(scenario)=>{const c=effective(scenario);return calculate(inputs,c.scenario,c.enabled);};
 const modelOutlook=()=>{const c=effective(scenarios.conservative);return calculateConservativeOutlook(inputs,c.scenario,c.enabled);};
@@ -387,6 +388,7 @@ function render(){
   document.body.dataset.modelMode=modelMode;
   $("model-mode").value=modelMode;
   $("quick-start").hidden=modelMode!=="quick";
+  put("intake-path-label",({example:"Example · not customer data",manual:"Manual entry · your figures",file:"Saved file · check your figures",survey:"Discovery answers · check missing figures",csv:"Spreadsheet · check imported figures"})[intakePath]);
   put("mode-notice",modelMode==="quick"?"Quick business case: only proposal win-rate contribution enters ROI. Optional volume and order-value sensitivity is separate. Advanced assumptions are preserved.":"Comprehensive analysis: include relevant drivers and review overlap before presenting.");
   put("report-mode",modelMode==="quick"?"Quick business case · Win-rate contribution only":"Comprehensive analysis · Selected value drivers");
   const customer=customerCopy(inputs.prospect);
@@ -727,15 +729,21 @@ $("model-mode").addEventListener("change",event=>{
   modelMode=event.target.value==="quick"?"quick":"comprehensive";
   renderFields();renderAssumptions();render();
 });
-$("quick-start").addEventListener("click",()=>{
-  if(!window.confirm("Start a blank customer case? Save current work first. All current customer inputs and scenarios will be replaced."))return;
-  inputs=Object.fromEntries(Object.keys(DEFAULT_INPUTS).map(key=>[key,""]));
-  inputs.costMode="fees";evidence=defaultEvidence(inputs);intakeRecord=null;
-  scenarios=clone(SCENARIOS);
-  for(const scenario of Object.values(scenarios)){scenario.winPoints="";scenario.winCapturePct="";}
-  active=clone(DEFAULT_ACTIVE);selected="expected";modelMode="quick";presentationSeen=false;priorStep="compare";
-  renderFields();renderAssumptions();setDiscoverPanel("engagement");setStep("discover");
-});
+function beginBlankCase(mode){
+ inputs=Object.fromEntries(Object.keys(DEFAULT_INPUTS).map(k=>[k,""]));inputs.costMode="fees";evidence=defaultEvidence(inputs);intakeRecord=null;
+ scenarios=Object.fromEntries(Object.entries(SCENARIOS).map(([k,s])=>[k,Object.fromEntries(Object.entries(s).map(([field,v])=>[field,field==="label"?v:""]))]));
+ active=clone(DEFAULT_ACTIVE);selected="expected";modelMode=mode;intakePath="manual";presentationSeen=false;priorStep="compare";
+ renderFields();renderAssumptions();setDiscoverPanel("engagement");setStep("discover");
+}
+function openStartDialog(){const d=$("start-case-dialog");if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","");}
+function closeStartDialog(){const d=$("start-case-dialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open");}
+function newCase(mode){if(!window.confirm("Start a new case? Save your work first. This replaces the current case."))return;closeStartDialog();beginBlankCase(mode);}
+$("quick-start").addEventListener("click",()=>newCase("quick"));
+$("start-case").addEventListener("click",openStartDialog);
+$("start-close").addEventListener("click",closeStartDialog);
+$("start-manual").addEventListener("click",()=>newCase("quick"));
+$("start-full").addEventListener("click",()=>newCase("comprehensive"));
+for(const [button,input] of [["start-backup","import-file"],["start-csv","import-csv-file"],["start-intake","import-intake-file"]])$(button).addEventListener("click",()=>{closeStartDialog();$(input).click();});
 $("evidence-notes").addEventListener("input",event=>{inputs.notes=event.target.value;render();});
 document.querySelectorAll("[data-scenario]").forEach(button=>button.addEventListener("click",()=>{
   selected=button.dataset.scenario;renderAssumptions();render();
@@ -803,7 +811,7 @@ $("present").addEventListener("click",()=>setStep(currentStep==="present"?priorS
 $("print").addEventListener("click",()=>{setStep("present");window.print();});
 $("reset").addEventListener("click",()=>{
   if(!window.confirm("Replace all current inputs and assumptions with the illustrative example?"))return;
-  inputs=clone(DEFAULT_INPUTS);evidence=defaultEvidence(inputs);intakeRecord=null;scenarios=clone(SCENARIOS);active=clone(DEFAULT_ACTIVE);selected="expected";modelMode="comprehensive";
+  inputs=clone(DEFAULT_INPUTS);evidence=defaultEvidence(inputs);intakeRecord=null;scenarios=clone(SCENARIOS);active=clone(DEFAULT_ACTIVE);selected="expected";modelMode="comprehensive";intakePath="example";
   presentationSeen=false;
   priorStep="compare";
   renderFields();
@@ -824,7 +832,7 @@ $("csv-apply").addEventListener("click",()=>{
   if(!preview)return;
   const imported=buildCSVImport(preview);
   inputs=imported.inputs;
-  intakeRecord=null;
+  intakePath="csv";presentationSeen=false;priorStep="compare";intakeRecord=null;
   evidence=normalizeEvidence(imported.evidence,inputs);
   scenarios=clone(SCENARIOS);active=clone(DEFAULT_ACTIVE);selected="expected";modelMode="comprehensive";
   closeCSVDialog();
@@ -867,7 +875,7 @@ function loadSavedCustomer(data){
     Object.keys(DEFAULT_ACTIVE).map(key=>[key,data.active[key]===false?false:true]));
   const cleanSelected=Object.prototype.hasOwnProperty.call(SCENARIOS,data.selected)?data.selected:"expected";
   const restoredIntake=data.schema==="sandler-roi/3"&&data.intake?validateIntake(data.intake):null;
-  inputs=cleanInputs;scenarios=cleanScenarios;evidence=cleanEvidence;intakeRecord=restoredIntake;
+  inputs=cleanInputs;scenarios=cleanScenarios;evidence=cleanEvidence;intakeRecord=restoredIntake;intakePath="file";
   active=cleanActive;selected=cleanSelected;modelMode=data.schema==="sandler-roi/3"&&data.modelMode==="quick"?"quick":"comprehensive";
   // Start at the customer's baseline, not a previous customer's financial reveal.
   presentationSeen=false;priorStep="compare";
@@ -901,7 +909,7 @@ function openIntakePreview(candidate){
   for(const entry of plan.mapped){
    const line=document.createElement("p");line.className="section-note";
    const meta=entry.status==="reference"?"Published reference, not customer data":"Customer-reported";
-   line.textContent=entry.key+" → "+entry.target+": "+entry.value+" ("+meta+")"+
+   line.textContent=(inputSpecs[entry.target]?.[0]||entry.target)+": "+entry.value+" ("+meta+")"+
      (entry.status==="reference"?" · "+entry.source.title+" · "+entry.source.url:"");
    area.append(line);
   }
@@ -909,7 +917,7 @@ function openIntakePreview(candidate){
   list.textContent="Unmapped answers (preserved, not added to ROI): "+
     (plan.unmapped.map(x=>x.key).join(", ")||"none");
   area.append(list);
-  $("intake-status").textContent="Review the proposed mapping and confirm before applying.";
+  $("intake-status").textContent="Check these answers before using them in your business case.";
   const dialog=$("intake-import-dialog");
   if(typeof dialog.showModal==="function")dialog.showModal();
   else dialog.setAttribute("open","");
@@ -941,7 +949,7 @@ $("intake-apply").addEventListener("click",()=>{
  if(!window.confirm("Create a new customer model from this intake? Current unsaved work will be replaced."))return;
  try{
   const plan=buildWorkbenchFromIntake(pendingIntake);
-  inputs=plan.inputs;evidence=normalizeEvidence(plan.evidence,inputs);
+  inputs=plan.inputs;evidence=normalizeEvidence(plan.evidence,inputs);intakePath="survey";
   intakeRecord=plan.intake;
   scenarios=clone(SCENARIOS);active=clone(DEFAULT_ACTIVE);selected="expected";modelMode="comprehensive";
   presentationSeen=false;priorStep="compare";pendingIntake=null;
@@ -974,3 +982,6 @@ initDevelopmentFeedback(()=>({
 }));
 
 renderFields();renderAssumptions();setDiscoverPanel("engagement");setStep("discover");
+
+const startRoute=new URLSearchParams(window.location?.search||"").get("start");
+if(["manual","full","import"].includes(startRoute)){beginBlankCase(startRoute==="full"?"comprehensive":"quick");if(startRoute==="import")openStartDialog();if(window.history?.replaceState&&window.location?.href){const u=new URL(window.location.href);u.searchParams.delete("start");window.history.replaceState(null,"",u.pathname+u.search+u.hash);}}
