@@ -230,3 +230,7 @@ Use deep marine `#102b36`, warm ivory `#fbfaf6`, muted gold `#c9b58b` and readab
 ### Reserve graphic system
 
 Original inline SVG architectural etching and two service illustrations use the established marine/gold palette; no external image requests, font dependencies, active SVG content or simulated customer metrics. The monogram path remains unchanged. Scenario bars retain the original common zero-based scaling and numerical labels. Gold identifies the selected scenario and the outlined reference denotes investment; screen-reader labels include the reference amount. Decorative artwork is hidden from assistive technology. The financial reveal retains its existing numeric semantics. Browser screenshots and route checks are part of consolidated qualification; no measured human effort is recorded for this batch.
+
+### Contemporary Reserve edition
+
+The registered Anthropic Frontend Design skill (snapshot `8a1541c4a3ffa5a20a5a91de0dcf3f0bab1d1ef4`) informed the refinement: eliminate nonfunctional labels, use one local dimensional graphic as the visual signature, and prefer direct action language. The entry uses the existing Marin monogram, deep marine `#102b36`, neutral paper `#f7f8f5`, muted gold `#c9b58b`, ink `#17343f` and slate `#53676e`. Modern system sans-serif typography is consistent across the experience without remote dependencies. The financial model, access protection, tool routes and local-file semantics remain unchanged. The arrival rendering is a local source preview, not production authentication evidence.
