@@ -29,7 +29,7 @@ for(const asset of ["src/app.mjs","src/workbench.css"]){
     "Absolute root URL would break Pages subpath: "+asset);
 }
 const entry=await readFile(join(root,"index.html"),"utf8");
-assert.match(entry,/href="\.\/tools\/"/);assert.match(entry,/href="\.\/workbench\.html"/);
+assert.match(entry,/href="\.\/tools\/"/);assert.match(entry,/href="\.\/workbench\.html\?start=manual"/);
 assert.doesNotMatch(entry,/<(?:form|input|script)\b/i,"Arrival is not a credential collector");
 assert.doesNotMatch(html,/go\.nextlevel\.sandler\.com|<img[^>]+alt="Sandler"/i,"Remove remote legacy branding");
 console.log("GitHub Pages static preflight: PASS (assets, relative imports, CSP, no-Jekyll)");

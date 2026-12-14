@@ -397,6 +397,15 @@ test("representative UI integration: cost scope, sourcing, export and legacy imp
       assert.equal(document.body.dataset.modelMode,"quick");
       mode.value="comprehensive";await mode.trigger("change");
     });
+    await t.test("partial saved case stays unknown instead of using example values",async()=>{
+      const file=elements.get("import-file");
+      file.files=[{size:1024,text:async()=>JSON.stringify({schema:"sandler-roi/3",inputs:{prospect:"Partial case"},scenarios:{},active:{},selected:"expected"})}];
+      await file.trigger("change",{target:file});
+      assert.equal(elements.get("field-annualProposals").value,"");
+      assert.equal(elements.get("field-monthlyFee").value,"");
+      assert.equal(elements.get("field-winPoints").value,"");
+      await elements.get("reset").trigger("click");
+    });
     await t.test("manual entry clears example inputs and assumptions",async()=>{
       await elements.get("start-manual").trigger("click");assert.equal(document.body.dataset.modelMode,"quick");
       assert.match(elements.get("intake-path-label").textContent,/Manual entry/);

@@ -80,19 +80,20 @@ export function normalizeEvidence(candidate,input) {
 export function assessEvidence(input,evidence,enabled) {
   const normalized=normalizeEvidence(evidence,input);
   const keys=requiredEvidenceKeys(input,enabled);
-  const illustrative=[],unconfirmed=[],missingSources=[],claimed=[],estimates=[];
+  const illustrative=[],unconfirmed=[],missingSources=[],claimed=[],estimates=[],references=[];
   for(const key of keys){
     const record=normalized[key];
     if(record.status==="illustrative")illustrative.push(key);
     if(record.status==="unconfirmed")unconfirmed.push(key);
     if(record.status==="conservative-estimate")estimates.push(key);
+    if(record.status==="external-reference")references.push(key);
     if((record.status==="document-cited"||record.status==="external-reference"||record.status==="finance-reviewed"||record.status==="conservative-estimate")&&!record.source)
       missingSources.push(key);
     if(record.status==="prospect-reported"||record.status==="document-cited"||record.status==="external-reference"||record.status==="finance-reviewed")
       claimed.push(key);
   }
   return {
-    requiredCount:keys.length,illustrative,unconfirmed,missingSources,claimed,estimates,
+    requiredCount:keys.length,illustrative,unconfirmed,missingSources,claimed,estimates,references,
     declarationsComplete:!illustrative.length&&!unconfirmed.length&&!missingSources.length,
     independentlyVerified:false,
     notice:"Input statuses are rep/user declarations, not independently checked evidence; projected benefits remain hypothetical."

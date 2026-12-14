@@ -127,3 +127,5 @@ body[data-model-mode="quick"] .comprehensive-only,body[data-model-mode="quick"] 
 .journey-secondary{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:12px;color:#356771}
 @media(max-width:550px){.intake-choices{grid-template-columns:1fr}}
 @media print{body{background:white!important;background-image:none!important}}
+
+.field-suggestion{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;margin-top:6px;font-size:11px;color:#52676e}.field-suggestion .use-suggestion{font:inherit;font-weight:650;color:#17343f;background:#f0e9d8;border:1px solid #c5b697;border-radius:4px;padding:4px 9px;cursor:pointer}.field-suggestion .use-suggestion:hover{background:#e9dfc6}.field-suggestion details{flex-basis:100%;font-size:11px;overflow-wrap:anywhere}.field-suggestion details summary{cursor:pointer}.field-suggestion details p{margin:4px 0}.field input::placeholder{color:#747f7d;opacity:1}

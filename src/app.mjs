@@ -166,6 +166,11 @@ const leverSpecs={
   ramp:["Faster sales onboarding","Productivity gained from shorter ramp"]
 };
 
+// References are optional proxies, never measured customer figures or automatic inputs.
+const STARTING_REFERENCES=Object.freeze({
+ baselineWinRatePct:{value:21,label:"21% · published reference",source:"HubSpot 2024 Sales Trends Report (2023 results): average sales win rate 21%; broad survey, not sector-specific and denominator may differ from proposals. Use only as a rough proxy after checking fit. https://blog.hubspot.com/sales/sales-statistics"},
+ quotaAttainmentPct:{value:16,label:"16% · historical survey reference",source:"Salesforce sixth State of Sales (July 2024): 84% of surveyed reps missed quota in the prior year, implying 16% met it. Broad survey, not a current customer or sector measure. https://www.salesforce.com/news/stories/sales-ai-statistics-2024/"}
+});
 function field(key,parent,source,update,descriptor) {
   const spec=descriptor[key];
   const wrap=document.createElement("div");wrap.className="field";
@@ -183,7 +188,26 @@ function field(key,parent,source,update,descriptor) {
     render();
   });
   const hint=document.createElement("div");hint.className="hint";hint.textContent=spec[2]||"";
-  wrap.append(label,input,hint);parent.append(wrap);
+  wrap.append(label,input,hint);
+  const baseline=source===inputs?STARTING_REFERENCES[key]:null;
+  const example=source===scenarios[selected]?SCENARIOS[selected][key]:undefined;
+  const suggestion=baseline||((typeof example==="number"&&Number.isFinite(example))?{value:example,label:String(example)+" · example assumption",source:"Marin illustrative scenario assumption. Not an industry benchmark or a proven improvement."}:null);
+  if(suggestion){
+    input.placeholder=String(suggestion.value);
+    const row=document.createElement("div");row.className="field-suggestion";
+    const info=document.createElement("span");info.textContent=suggestion.label;
+    const use=document.createElement("button");use.type="button";use.className="use-suggestion";use.textContent="Use "+suggestion.value;
+    use.setAttribute("aria-label","Use suggested "+spec[0]+": "+suggestion.value);
+    use.title=suggestion.source;
+    const why=document.createElement("details");const summary=document.createElement("summary");summary.textContent="About this value";const explanation=document.createElement("p");explanation.textContent=suggestion.source;why.append(summary,explanation);
+    use.addEventListener("click",()=>{
+      input.value=String(suggestion.value);update(key,input.value);
+      if(baseline){evidence[key]={status:"external-reference",source:suggestion.source};renderEvidenceEditor();}
+      render();
+    });
+    row.append(info,use,why);wrap.append(row);
+  }
+  parent.append(wrap);
 }
 
 function renderEvidenceEditor(){
@@ -644,8 +668,8 @@ function render(){
   put("inaction-y1",outlookMoney(outlook.yearOne.foregoneContribution));
   put("inaction-total",outlookMoney(outlook.cumulative.foregoneContribution));
   put("outlook-status",outlook.cumulative.complete?"Both years modeled using separately entered assumptions.":"Incomplete outlook: "+outlook.problems.map(p=>(inputSpecs[p.field]?.[0]||p.field)+": "+p.message).join("; "));
-  put("brief-estimates",proof.estimates.length+" required inputs use conservative estimates. Review their rationale and applicability; these are not measured customer figures.");
-  put("brief-decision",!result.complete?"Confirm missing operating assumptions and investment before evaluating the business case.":(!proof.declarationsComplete||proof.estimates.length)?"Review illustrative, estimated or unconfirmed inputs before making an investment decision.":"Review the proposed investment, assumptions and unresolved overlap with the customer. A decision remains with the customer.");
+  put("brief-estimates",proof.estimates.length+" required inputs use estimates; "+proof.references.length+" use published references. These are not measured customer figures. Scenario improvements are assumptions, not proven outcomes. Review their fit before making a decision.");
+  put("brief-decision",!result.complete?"Confirm missing operating assumptions and investment before evaluating the business case.":(!proof.declarationsComplete||proof.estimates.length||proof.references.length)?"Review illustrative, estimated or unconfirmed inputs before making an investment decision.":"Review the proposed investment, assumptions and unresolved overlap with the customer. A decision remains with the customer.");
   put("pitch-caveat","Use customer-confirmed baselines. "+proof.illustrative.length+" inputs illustrative and "+proof.unconfirmed.length+
     " unconfirmed. Evidence classifications are user-declared, never independently verified. Training outcomes depend on adoption and external conditions. "+(modelMode==="quick"?"No cross-driver overlap deduction: only win-rate contribution is included.":"Deduction for overlapping win-rate and major-account value: "+scenario.overlapPct+"%.")+" Evidence notes: "+(inputs.notes||"Not provided."));
 }
@@ -858,10 +882,11 @@ function loadSavedCustomer(data){
       !data.active||typeof data.active!=="object"||Array.isArray(data.active))
     throw Error("Unsupported model format");
   // Validate and construct the new state before replacing the current customer.
-  const cleanInputs=clone(DEFAULT_INPUTS);
+  const cleanInputs=Object.fromEntries(Object.keys(DEFAULT_INPUTS).map(k=>[k,""]));
+  cleanInputs.costMode="fees";
   for(const key of Object.keys(cleanInputs))
     if(Object.prototype.hasOwnProperty.call(data.inputs,key))cleanInputs[key]=data.inputs[key];
-  const cleanScenarios=clone(SCENARIOS);
+  const cleanScenarios=Object.fromEntries(Object.entries(SCENARIOS).map(([k,s])=>[k,Object.fromEntries(Object.entries(s).map(([field,v])=>[field,field==="label"?v:""]))]));
   for(const key of Object.keys(cleanScenarios)){
     if(!data.scenarios[key]||typeof data.scenarios[key]!=="object"||Array.isArray(data.scenarios[key]))continue;
     for(const field of Object.keys(cleanScenarios[key]))
@@ -984,4 +1009,4 @@ initDevelopmentFeedback(()=>({
 renderFields();renderAssumptions();setDiscoverPanel("engagement");setStep("discover");
 
 const startRoute=new URLSearchParams(window.location?.search||"").get("start");
-if(["manual","full","import"].includes(startRoute)){beginBlankCase(startRoute==="full"?"comprehensive":"quick");if(startRoute==="import")openStartDialog();if(window.history?.replaceState&&window.location?.href){const u=new URL(window.location.href);u.searchParams.delete("start");window.history.replaceState(null,"",u.pathname+u.search+u.hash);}}
+if(["manual","full","import"].includes(startRoute)){beginBlankCase(startRoute==="full"?"comprehensive":"quick");if(startRoute==="import")openStartDialog();}
