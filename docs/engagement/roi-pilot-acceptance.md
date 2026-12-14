@@ -54,3 +54,7 @@ ROI-01: executive brief now includes entered business challenges/objectives, the
 ## Implementation checkpoint: quick business case
 
 ROI-07: implemented reversible Quick/Comprehensive selector with shared customer record, win-rate-only aggregate, same investment/evidence rules, optional non-additive proposal volume/order-value analysis and confirmed blank-case action. Existing comprehensive assumptions and exclusions retained on mode switch and JSON save/load. Synthetic USD 6,000 annual fee fixture checks USD 20,000 contribution and USD 14,000 net; not actual SCA or COIT data. Full UI and print acceptance pending; reviewed order-value integration remains ROI-04/06 work.
+
+## Implementation checkpoint: Q09–11, Q20, Q12/14–17
+
+Reopened John's completed questionnaire directly. ROI-09: fixed 10/30/60/85% aggregate weighted snapshot implemented; stage 30 name remains explicitly provisional. ROI-04: editable quota attainment context implemented, no additive financial mapping. ROI-08: conservative-estimate status with rationale requirement implemented; benchmark sourcing remains open. No deal-level records, fabricated customer values or assumed Salesforce benchmarks. Focused engine tests only; native and browser qualification outstanding.

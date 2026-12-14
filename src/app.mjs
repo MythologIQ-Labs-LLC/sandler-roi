@@ -1,4 +1,4 @@
-import { DEFAULT_INPUTS, SCENARIOS, DEFAULT_ACTIVE, calculate, calculatePipelineBridge, calculateConservativeOutlook, modelConfiguration, parseValue, MONEY, PERCENT } from "./roi.mjs";
+import { DEFAULT_INPUTS, SCENARIOS, DEFAULT_ACTIVE, calculate, calculatePipelineBridge, calculateConservativeOutlook, modelConfiguration, calculateWeightedPipeline, PIPELINE_STAGES, parseValue, MONEY, PERCENT } from "./roi.mjs";
 import { BASELINE_FIELDS, EVIDENCE_STATUSES, MAX_EVIDENCE_SOURCE_LENGTH, defaultEvidence, normalizeEvidence, requiredEvidenceKeys, assessEvidence } from "./evidence.mjs";
 import { CSV_FIELDS, CSV_LABELS, CSV_TEMPLATE_HEADERS, prepareCSV, suggestMapping, mappedCSVPreview, buildCSVImport } from "./csv-import.mjs";
 import {behaviorJourney} from "./story.mjs";
@@ -128,6 +128,8 @@ const inputSpecs = {
   baselineRenewalRatePct:["Current revenue renewal rate","number","% of eligible renewal revenue retained, excluding expansion and price increases"],
   annualRenewalEligibleRevenue:["Annual revenue due for renewal","number","USD/year from existing contracts eligible to renew, before renewals or churn"],
   renewalMarginPct:["Renewal contribution margin","number","% incremental contribution on retained renewal revenue"],
+  quotaAttainmentPct:["Sales reps hitting quota","number","% of salespeople achieving their quota; record period and definition in Evidence"],
+  ...Object.fromEntries(PIPELINE_STAGES.map(stage=>[stage.key,[stage.label+" · "+Math.round(stage.weight*100)+"%","number","Aggregate open USD at this stage; no individual deal records"]])),
   pipelineValue:["Qualified pipeline amount","number","Customer-specific USD, not booked revenue"],
   pipelinePeriodWeeks:["Pipeline observation period","number","Weeks; not automatically annualized"],
   pipelineRevenueConversionPct:["Projected revenue realization","number","% of pipeline expected to close, not a case-study benchmark"],
@@ -187,6 +189,8 @@ function renderEvidenceEditor(){
   const container=$("evidence-register");container.replaceChildren();
   const keys=requiredEvidenceKeys(inputs,effectiveActive());
   const pipelineKeys=["pipelineValue","pipelinePeriodWeeks","pipelineRevenueConversionPct","pipelineAttributionPct"];
+  keys.push("quotaAttainmentPct");
+  if(PIPELINE_STAGES.some(stage=>inputs[stage.key]!==""&&inputs[stage.key]!==null&&inputs[stage.key]!==undefined))keys.push(...PIPELINE_STAGES.map(stage=>stage.key));
   if(modelMode!=="quick"&&pipelineKeys.some(key=>inputs[key]!=="" && inputs[key]!==null))
     for(const key of pipelineKeys)keys.push(key);
   const renewalKeys=["baselineRenewalRatePct","annualRenewalEligibleRevenue","renewalMarginPct"];
@@ -251,6 +255,10 @@ function renderFields(){
     for(const key of group.keys) field(key,inside,inputs,(k,v)=>{inputs[k]=v;},inputSpecs);
     det.append(summary,inside);$("baseline-fields").append(det);
   }
+  $("quota-fields").replaceChildren();
+  field("quotaAttainmentPct",$("quota-fields"),inputs,(k,v)=>{inputs[k]=v;},inputSpecs);
+  $("weighted-pipeline-fields").replaceChildren();
+  for(const stage of PIPELINE_STAGES)field(stage.key,$("weighted-pipeline-fields"),inputs,(k,v)=>{inputs[k]=v;},inputSpecs);
   $("pipeline-fields").replaceChildren();
   for(const key of ["pipelineValue","pipelinePeriodWeeks","pipelineRevenueConversionPct","pipelineAttributionPct"])
     field(key,$("pipeline-fields"),inputs,(k,v)=>{inputs[k]=v;},inputSpecs);
@@ -421,6 +429,7 @@ function render(){
       case "finance-reviewed":return "Finance-reviewed (user-declared)";
       case "document-cited":return "Document cited (user-declared)";
       case "illustrative":return "Illustrative example";
+      case "conservative-estimate":return "Conservative estimate · inspect rationale in Evidence";
       default:return "Unconfirmed";
     }
   };
@@ -428,6 +437,9 @@ function render(){
   put("baseline-source-proposals",provenanceLabel("annualProposals"));
   put("baseline-source-deal",provenanceLabel("avgDealValue"));
   put("baseline-source-ramp",provenanceLabel("rampMonths"));
+  put("baseline-quota",baselineText("quotaAttainmentPct",v=>v.toFixed(1)+"%"));
+  put("baseline-source-quota",provenanceLabel("quotaAttainmentPct"));
+  put("brief-quota",baselineText("quotaAttainmentPct",v=>v.toFixed(1)+"%")+" · "+provenanceLabel("quotaAttainmentPct"));
   const renewal=result.renewal;
   put("baseline-renewal",baselineText("baselineRenewalRatePct",v=>v.toFixed(1)+"%"));
   put("baseline-source-renewal",provenanceLabel("baselineRenewalRatePct"));
@@ -586,6 +598,20 @@ function render(){
   put("multiple",result.multiple===null?"N/A":result.multiple.toFixed(2)+"×");
   put("breakeven",breakEvenDisplay(result));
 
+  const weighted=calculateWeightedPipeline(inputs);
+  for(const prefix of ["discover","present"]){
+    put(prefix+"-pipeline-total",weighted.complete?MONEY(weighted.total):"Needs input");
+    put(prefix+"-pipeline-weighted",weighted.complete?MONEY(weighted.weighted):"Needs input");
+    put(prefix+"-pipeline-status",weighted.complete?"Aggregate weighted snapshot. Not booked revenue or additive ROI.":"Enter all four stage totals, including explicit zeros. Missing stages are unknown.");
+  }
+  const stageRows=$("weighted-pipeline-rows");stageRows.replaceChildren();
+  for(const row of weighted.rows){
+    const tr=document.createElement("tr");
+    for(const [i,value] of [row.label,Math.round(row.weight*100)+"%",row.amount===null?"Needs input":MONEY(row.amount),row.weighted===null?"Needs input":MONEY(row.weighted)].entries()){
+      const td=document.createElement(i===0?"th":"td");if(i===0)td.setAttribute("scope","row");td.textContent=value;tr.append(td);
+    }stageRows.append(tr);
+  }
+  put("weighted-pipeline-provenance",weighted.rows.map(row=>row.label+": "+provenanceLabel(row.key)+(evidence[row.key]?.source?" · "+evidence[row.key].source:"")).join(" | "));
   const pipeline=calculatePipelineBridge(inputs);
   put("pipeline-revenue",pipeline.complete?MONEY(pipeline.modeledClosedRevenue):"Needs input");
   put("pipeline-profit",pipeline.complete?MONEY(pipeline.modeledGrossProfit):"Needs input");
@@ -616,7 +642,8 @@ function render(){
   put("inaction-y1",outlookMoney(outlook.yearOne.foregoneContribution));
   put("inaction-total",outlookMoney(outlook.cumulative.foregoneContribution));
   put("outlook-status",outlook.cumulative.complete?"Both years modeled using separately entered assumptions.":"Incomplete outlook: "+outlook.problems.map(p=>(inputSpecs[p.field]?.[0]||p.field)+": "+p.message).join("; "));
-  put("brief-decision",!result.complete?"Confirm missing operating assumptions and investment before evaluating the business case.":!proof.declarationsComplete?"Review illustrative or unconfirmed inputs before making an investment decision.":"Review the proposed investment, assumptions and unresolved overlap with the customer. A decision remains with the customer.");
+  put("brief-estimates",proof.estimates.length+" required inputs use conservative estimates. Review their rationale and applicability; these are not measured customer figures.");
+  put("brief-decision",!result.complete?"Confirm missing operating assumptions and investment before evaluating the business case.":(!proof.declarationsComplete||proof.estimates.length)?"Review illustrative, estimated or unconfirmed inputs before making an investment decision.":"Review the proposed investment, assumptions and unresolved overlap with the customer. A decision remains with the customer.");
   put("pitch-caveat","Use customer-confirmed baselines. "+proof.illustrative.length+" inputs illustrative and "+proof.unconfirmed.length+
     " unconfirmed. Evidence classifications are user-declared, never independently verified. Training outcomes depend on adoption and external conditions. "+(modelMode==="quick"?"No cross-driver overlap deduction: only win-rate contribution is included.":"Deduction for overlapping win-rate and major-account value: "+scenario.overlapPct+"%.")+" Evidence notes: "+(inputs.notes||"Not provided."));
 }
@@ -682,7 +709,7 @@ function drawCSVMapping(){
 
 function snapshot(){
   const result=modelResult(scenarios[selected]);
-  return {schema:"sandler-roi/3",savedAt:new Date().toISOString(),selected,modelMode,inputs,scenarios,active,evidence,intake:intakeRecord,calculated:result,outlook:modelOutlook()};
+  return {schema:"sandler-roi/3",savedAt:new Date().toISOString(),selected,modelMode,inputs,scenarios,active,evidence,intake:intakeRecord,calculated:result,outlook:modelOutlook(),weightedPipeline:calculateWeightedPipeline(inputs)};
 }
 function download(filename,content,type){
   const blob=new Blob([content],{type}),url=URL.createObjectURL(blob);
@@ -724,6 +751,9 @@ $("export-csv").addEventListener("click",()=>{
   rows.push(["Conservative annual reference contribution",outlook.reference],["Outlook included in selected ROI",false]);
   for(const [name,row] of [["Year one",outlook.yearOne],["Year two",outlook.yearTwo],["Cumulative two-year",outlook.cumulative]])
     for(const [key,value] of Object.entries(row))rows.push([name+" "+key,value]);
+  const weighted=calculateWeightedPipeline(inputs);
+  rows.push(["Weighted pipeline included in ROI",false],["Aggregate open pipeline",weighted.total],["Weighted pipeline snapshot",weighted.weighted]);
+  for(const stage of weighted.rows)rows.push([stage.label+" stage weight",stage.weight],[stage.label+" open value",stage.amount],[stage.label+" weighted value",stage.weighted]);
   for(const [name,value] of Object.entries(scenarios[selected]))rows.push(["Assumption "+name,value]);
   for(const [name,value] of Object.entries(inputs))rows.push(["Input "+(name==="prospect"?"customer":name),value]);
   for(const [name,record] of Object.entries(evidence)){

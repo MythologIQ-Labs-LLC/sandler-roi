@@ -12,6 +12,7 @@ export const DEFAULT_INPUTS = {
   grossMarginPct: 40, newAccountsAnnualValue: 300000,
   newHires: 4, rampMonths: 6, annualSellerRevenue: 750000,
   baselineRenewalRatePct: "", annualRenewalEligibleRevenue: "", renewalMarginPct: "",
+  quotaAttainmentPct: "", pipelineStage10: "", pipelineStage30: "", pipelineStage60: "", pipelineStage85: "",
   pipelineValue: "", pipelinePeriodWeeks: "", pipelineRevenueConversionPct: "", pipelineAttributionPct: "",
   notes: "Illustrative values only. Replace all assumptions with customer-specific data."
 };
@@ -33,6 +34,7 @@ const BOUNDS = {
   annualProposals:[0,1e9], baselineWinRatePct:[0,100], avgDealValue:[0,1e12],
   grossMarginPct:[0,100], newAccountsAnnualValue:[0,1e12],
   newHires:[0,1e7], rampMonths:[0,120], annualSellerRevenue:[0,1e12],
+  quotaAttainmentPct:[0,100],pipelineStage10:[0,1e14],pipelineStage30:[0,1e14],pipelineStage60:[0,1e14],pipelineStage85:[0,1e14],
   pipelineValue:[0,1e14], pipelinePeriodWeeks:[1,520], pipelineRevenueConversionPct:[0,100], pipelineAttributionPct:[0,100],
   baselineRenewalRatePct:[0,100], annualRenewalEligibleRevenue:[0,1e12], renewalMarginPct:[0,100],
   renewalPoints:[0,100], renewalCapturePct:[0,100],
@@ -326,4 +328,28 @@ export function modelConfiguration(mode,scenario,enabled=DEFAULT_ACTIVE){
   if(mode!=="quick")return {scenario:{...scenario},enabled:{...enabled}};
   return {scenario:{...scenario,overlapPct:0,renewalPoints:""},
     enabled:{pricing:false,wins:true,accounts:false,ramp:false}};
+}
+
+/** John's aggregate-only pipeline convention (questionnaire Q09–11).
+ * Dollar values are mutually exclusive open stage totals, not deal records.
+ * Blank is unknown, explicit zero means no open value in that stage.
+ * This is a weighted snapshot, neither booked revenue nor an ROI benefit.
+ */
+export const PIPELINE_STAGES=Object.freeze([
+  Object.freeze({key:"pipelineStage10",label:"Confirmed meeting with qualified opportunity",weight:0.10}),
+  Object.freeze({key:"pipelineStage30",label:"Next stage (name to confirm)",weight:0.30}),
+  Object.freeze({key:"pipelineStage60",label:"Proposal delivered",weight:0.60}),
+  Object.freeze({key:"pipelineStage85",label:"Verbal received",weight:0.85})
+]);
+export function calculateWeightedPipeline(input){
+  const problems=[];
+  const rows=PIPELINE_STAGES.map(stage=>{
+    const parsed=parseValue(input[stage.key],stage.key);
+    if(parsed.error)problems.push({field:stage.key,message:parsed.error});
+    return {...stage,amount:parsed.value,weighted:parsed.value===null?null:parsed.value*stage.weight};
+  });
+  const complete=problems.length===0;
+  const total=complete?rows.reduce((sum,row)=>sum+row.amount,0):null;
+  const weighted=complete?rows.reduce((sum,row)=>sum+row.weighted,0):null;
+  return {rows,complete,total,weighted,problems,includesInRoi:false};
 }

@@ -211,14 +211,18 @@
         <div class="eyebrow">02 · Current performance</div>
         <h2 id="performance-title">The customer’s current performance</h2>
         <p class="small" style="margin:8px 0 2px">Use the categories relevant to the customer. Disable any value driver that doesn't apply.</p>
+        <div id="quota-fields" class="stack"></div><p class="section-note">Quota attainment is operating context, not a financial benefit.</p>
         <div id="baseline-fields"></div>
       </section>
       <section class="card panel" id="panel-pipeline" role="tabpanel" aria-labelledby="tab-pipeline" tabindex="0" data-discover-panel="pipeline" hidden="">
         <div class="eyebrow">Optional · Pipeline bridge</div>
         <h2 id="pipeline-input-title">The customer’s pipeline context</h2>
         <p class="small" style="margin:8px 0 14px">Enter the customer's figures. This optional analysis is never added to the modeled ROI.</p>
-        <div class="stack" id="pipeline-fields"></div>
-        <p class="section-note" style="margin:10px 0 0">Uses the commercial gross-margin input above. Leave this section blank if pipeline data is unavailable.</p>
+        <p class="section-note">Enter mutually exclusive aggregate open dollar values, once per stage. Use explicit zero for an empty stage. The 30% stage name is provisional.</p>
+        <div class="stack" id="weighted-pipeline-fields"></div>
+        <div class="brief-context"><div><h3>Open pipeline</h3><strong id="discover-pipeline-total">Needs input</strong></div><div><h3>Weighted snapshot</h3><strong id="discover-pipeline-weighted">Needs input</strong></div></div>
+        <p id="discover-pipeline-status" class="section-note" role="status"></p>
+        <details class="comprehensive-only"><summary>Other pipeline sensitivity (optional, separate)</summary><div class="stack" id="pipeline-fields"></div><p class="section-note">Legacy conversion sensitivity; not combined with the weighted snapshot or ROI.</p></details>
       </section>
       <section class="card panel" id="panel-evidence" role="tabpanel" aria-labelledby="tab-evidence" tabindex="0" data-discover-panel="evidence" hidden="">
         <div class="eyebrow" id="evidence-title">04 · Customer evidence &amp; confidence</div>
@@ -240,6 +244,7 @@
           <div class="baseline-point"><span>Current proposal win rate</span><strong id="baseline-win">—</strong><small class="baseline-source" id="baseline-source-win">Source not confirmed</small><button class="edit-baseline" type="button" data-edit-baseline="baselineWinRatePct">Edit value</button></div>
           <div class="baseline-point"><span>Annual proposals</span><strong id="baseline-proposals">—</strong><small class="baseline-source" id="baseline-source-proposals">Source not confirmed</small><button class="edit-baseline" type="button" data-edit-baseline="annualProposals">Edit value</button></div>
           <div class="baseline-point"><span>Average deal value</span><strong id="baseline-deal">—</strong><small class="baseline-source" id="baseline-source-deal">Source not confirmed</small><button class="edit-baseline" type="button" data-edit-baseline="avgDealValue">Edit value</button></div>
+          <div class="baseline-point"><span>Sales reps hitting quota</span><strong id="baseline-quota">Needs input</strong><small class="baseline-source" id="baseline-source-quota"></small><button class="edit-baseline" type="button" data-edit-baseline="quotaAttainmentPct">Edit value</button></div>
           <div class="baseline-point comprehensive-only"><span>Current seller ramp</span><strong id="baseline-ramp">—</strong><small class="baseline-source" id="baseline-source-ramp">Source not confirmed</small><button class="edit-baseline" type="button" data-edit-baseline="rampMonths">Edit value</button></div>
         </div>
         <div class="baseline-point" id="baseline-renewal-card" hidden><span>Current revenue renewal rate</span><strong id="baseline-renewal">—</strong><small class="baseline-source" id="baseline-source-renewal">Source not confirmed</small><button class="edit-baseline" type="button" data-edit-baseline="baselineRenewalRatePct">Edit value</button></div>
@@ -341,6 +346,8 @@
           <div><h3>Year 1 potential contribution forgone</h3><strong id="inaction-y1">Needs input</strong></div>
           <div><h3>Two years potential contribution forgone</h3><strong id="inaction-total">Needs input</strong></div>
         </div>
+        <h3>Current quota attainment</h3><p id="brief-quota"></p>
+        <p id="brief-estimates" class="section-note"></p>
         <h3>Next decision</h3><p id="brief-decision"></p>
         <p id="pitch-caveat" class="small"></p>
       </section>
@@ -392,6 +399,14 @@
         <p class="section-note" id="proposal-present-note"></p>
       </section>
       
+      <details class="card panel optional-analysis" data-workbench-step="present">
+        <summary>Aggregate weighted pipeline (not included in ROI)</summary>
+        <div class="inside">
+          <h2>Pipeline snapshot</h2><div class="brief-context"><div><h3>Total open value</h3><strong id="present-pipeline-total">Needs input</strong></div><div><h3>Weighted value</h3><strong id="present-pipeline-weighted">Needs input</strong></div></div>
+          <div class="outlook-table-wrap"><table class="outlook-table"><caption>Fixed stage weights requested by John; not validated industry averages</caption><thead><tr><th scope="col">Stage</th><th scope="col">Weight</th><th scope="col">Open value</th><th scope="col">Weighted value</th></tr></thead><tbody id="weighted-pipeline-rows"></tbody></table></div>
+          <p id="present-pipeline-status" class="section-note"></p><p id="weighted-pipeline-provenance" class="small"></p>
+        </div>
+      </details>
       <details class="card panel optional-analysis comprehensive-only" data-workbench-step="present">
         <summary>Optional pipeline sensitivity (excluded from ROI)</summary>
         <div class="inside"><div class="eyebrow">Optional analysis · Excluded from ROI</div>
