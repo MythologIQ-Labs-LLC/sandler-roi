@@ -197,6 +197,13 @@
       "phase": "Portal access design and single-account pilot implementation",
       "reference": "https://github.com/MythologIQ-Labs-LLC/sandler-roi/issues/18",
       "notes": "Implementation/review evidence exists; no reliable human active-duration measurement. Reconcile separately; do not count CI, model runtime or elapsed commit timestamps."
+    },
+    {
+      "id": "roi-unmeasured-inbox",
+      "date": "2026-12-14",
+      "phase": "Secure discovery submission, inbox and handoff implementation",
+      "reference": "https://github.com/MythologIQ-Labs-LLC/sandler-roi/pull/20",
+      "notes": "Implementation evidence; active human duration not yet supplied. Do not count autonomous execution or CI as labor."
     }
   ]
 }

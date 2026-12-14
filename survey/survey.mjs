@@ -184,3 +184,39 @@ window.addEventListener("beforeunload",event=>{
  if(dirty){event.preventDefault();event.returnValue="";}
 });
 render();
+
+/* The Netlify build supplies this panel; static local/Pages survey remains offline. */
+const hostedPanel=$("hosted-submission");
+if(hostedPanel){
+ let pending=null,sending=false;
+ const submitButton=$("submit-discovery");
+ const message=$("submission-status");
+ const change=()=>{if(!sending)pending=null;};
+ document.addEventListener("input",change);
+ document.addEventListener("change",change);
+ fetch("/api/discovery/submit",{cache:"no-store",credentials:"same-origin"}).then(async response=>{
+  if(!response.ok)return;
+  const info=await response.json();
+  if(info.mode!=="preview")return;
+  hostedPanel.hidden=false;
+  submitButton.addEventListener("click",async()=>{
+   if(sending)return;
+   const name=$("submission-name").value.trim(),email=$("submission-email").value.trim();
+   if(!$("submission-consent").checked||!name||!/^[^\s@]+@example\.(?:com|org|net)$/i.test(email)){message.textContent="Enter sample contact details and agree to send the answers.";return;}
+   try{
+    const checked=validateIntake(intake);
+    if(!/^example\b/i.test(checked.responses.customerName.value||""))throw Error("Use a fictional business name starting with Example.");
+    if(!pending)pending={id:crypto.randomUUID(),contactName:name,contactEmail:email,consent:true,consentVersion:info.consentVersion,synthetic:true,intake:checked};
+    sending=true;submitButton.disabled=true;message.textContent="Sending your answers…";
+    const snapshot=JSON.stringify(checked);
+    const response=await fetch("/api/discovery/submit",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(pending),cache:"no-store"});
+    const result=await response.json();
+    if(!response.ok||result.received!==true)throw Error(result.error||"We could not save your answers.");
+    if(JSON.stringify(validateIntake(intake))===snapshot)dirty=false;
+    message.textContent="Thank you. Your sample answers were saved for your advisor. Receipt: "+result.receipt;
+    // The same ID is retained until the user edits the form.
+   }catch(err){message.textContent=err.message||"We could not send your answers. Try again or save a copy.";}
+   finally{sending=false;submitButton.disabled=false;}
+  });
+ }).catch(()=>{ /* offline fallback stays visible */ });
+}

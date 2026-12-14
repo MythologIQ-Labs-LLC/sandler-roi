@@ -35,6 +35,7 @@ export const clearSessionCookie=()=>COOKIE+"=; Path=/; Secure; HttpOnly; SameSit
 export function sameOrigin(request){return request.headers.get("origin")===new URL(request.url).origin;}
 const publicPaths=new Set(["/","/index.html","/survey","/survey/","/survey/index.html","/survey/survey.css","/survey/survey.mjs","/src/intake-contract.mjs","/src/intake-handoff.mjs","/src/marin-entry.css","/src/marin-executive.css","/src/pilot-login.css","/favicon.ico","/robots.txt"]);
 export function publicRequest(method,path){
+ if(path==="/api/discovery/submit")return ["GET","POST"].includes(method);
  if(path==="/login"||path==="/logout")return ["GET","HEAD","POST"].includes(method);
  return ["GET","HEAD"].includes(method)&&publicPaths.has(path);
 }
