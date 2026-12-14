@@ -139,6 +139,8 @@ The current version includes four independently enabled financial drivers:
 | **Major accounts** | What might additional qualified national or multi-site accounts contribute? |
 | **Faster onboarding** | How much extra productive selling time could shorter new-hire ramps unlock? |
 
+**Customer renewals (optional):** Discover records the revenue-weighted current renewal rate, annual existing revenue due for renewal, and renewal contribution margin. Model changes the **percentage-point delta** and its assumed realization; the current rate remains unchanged. For example, 80% baseline + 5 proposed points at 60% realization = 83% modeled rate. Present shows incremental retained revenue and contribution separately, calculated on a constant annual eligible pool and prorated to the evaluation period. Renewal sensitivity is **not added to total ROI** until overlap with acquisition, pricing and other value drivers is reconciled. Blank renewal assumptions remain optional. Each Model driver has an explicit inclusion status and an Edit assumptions shortcut; the renewal row instead indicates whether its optional sensitivity is modeled.
+
 A separate **optional pipeline bridge** accepts qualified pipeline, observation weeks, assumed conversion, gross margin, and a scenario attribution factor. It estimates potential closed revenue and gross profit, but **never adds that bridge to the four-driver ROI total** because the same deals may already be counted elsewhere. Missing pipeline figures do not invalidate the main ROI model.
 
 Sandler's [Revelry GTM case study](https://sandler.com/case-study/revelry-gtm/) appears as **illustrative reference context only**, not a source of preset ROI effects. See the [case-study evidence mapping](docs/case-studies/revelry-gtm.md).
@@ -232,3 +234,7 @@ The [cost and evidence implementation](src/evidence.mjs) introduces **fee-only v
 ## Marin Sales Advisory VIP design review
 
 [Explore three independent concepts](https://mythologiq-labs-llc.github.io/sandler-roi/concepts/): The Reserve, The Atelier and The Horizon. Each includes an arrival screen, illustrative five-tool workspace and navigable motion preview. This public design gallery collects no information, is not authentication, and does not alter the existing applications. Production identity and access control are tracked in #18. Owner review precedes selection. No reliable active-human effort duration was available for this design phase; the provisional ledger remains unchanged, not an invoice.
+
+### Proposal efficiency sensitivity
+
+Optional future annual proposal count and average order value let representatives compare fewer, better-qualified proposals with the existing baseline. The workbench shows signed revenue and contribution differences separately in Present; they never increase the aggregate ROI. Blank targets keep entered baselines, not zero. Pricing and major-account operating hypotheses now appear alongside conversion and ramp assumptions. No reliable measured active-human duration is available for this development batch; the effort ledger remains provisional and unchanged.

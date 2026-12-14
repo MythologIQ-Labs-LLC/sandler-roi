@@ -9,7 +9,10 @@ export const INTAKE_SECTIONS=Object.freeze([
   ["dealsPerRepMonth","Average deals per salesperson each month","number","deals/rep/month"],
   ["averageDealValue","Current average deal value","number","USD/deal"],
   ["averageAnnualClientValue","Average annual client value","number","USD/client/year"],
-  ["grossMarginPct","Incremental gross margin","percent","percent"]
+  ["grossMarginPct","Incremental gross margin","percent","percent"],
+  ["baselineRenewalRatePct","Current revenue-weighted renewal rate (renewed revenue ÷ revenue due for renewal; no expansion)","percent","percent"],
+  ["annualRenewalEligibleRevenue","Annual existing revenue eligible for renewal","number","USD/year"],
+  ["renewalMarginPct","Incremental renewal contribution margin","percent","percent"]
  ]},
  {id:"prospecting",title:"Prospecting",description:"How many first meetings are happening today?",questions:[
   ["meetingsPerRepWeek","First meetings per rep per week","number","meetings/rep/week"],
@@ -43,6 +46,7 @@ export const INTAKE_FIELDS=Object.freeze(INTAKE_SECTIONS.flatMap(section=>
 export const FIELD_BY_KEY=Object.freeze(Object.fromEntries(INTAKE_FIELDS.map(x=>[x.key,x])));
 export const WORKBENCH_MAP=Object.freeze({
  customerName:"prospect",averageDealValue:"avgDealValue",grossMarginPct:"grossMarginPct",
+ baselineRenewalRatePct:"baselineRenewalRatePct",annualRenewalEligibleRevenue:"annualRenewalEligibleRevenue",renewalMarginPct:"renewalMarginPct",
  annualProposals:"annualProposals",proposalWinRatePct:"baselineWinRatePct",
  discountAffectedAnnualRevenue:"discountedRevenue",
  rampMonths:"rampMonths",newHiresAnnual:"newHires",annualRevenuePerProductiveSeller:"annualSellerRevenue"

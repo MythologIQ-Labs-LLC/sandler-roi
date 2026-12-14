@@ -9,13 +9,14 @@ export const DEFAULT_INPUTS = {
   annualProposals: 250, baselineWinRatePct: 25, avgDealValue: 30000,
   grossMarginPct: 40, newAccountsAnnualValue: 300000,
   newHires: 4, rampMonths: 6, annualSellerRevenue: 750000,
+  baselineRenewalRatePct: "", annualRenewalEligibleRevenue: "", renewalMarginPct: "",
   pipelineValue: "", pipelinePeriodWeeks: "", pipelineRevenueConversionPct: "", pipelineAttributionPct: "",
   notes: "Illustrative values only. Replace all assumptions with customer-specific data."
 };
 export const SCENARIOS = {
-  conservative: { label: "Conservative", pricePoints: 0.25, priceCapturePct: 60, winPoints: 1, winCapturePct: 60, nationalAccounts: 0, accountFirstYearPct: 40, accountCapturePct: 60, rampMonthsSaved: 1, rampCapturePct: 30, overlapPct: 10 },
-  expected: { label: "Expected", pricePoints: 0.5, priceCapturePct: 70, winPoints: 2, winCapturePct: 70, nationalAccounts: 1, accountFirstYearPct: 50, accountCapturePct: 70, rampMonthsSaved: 2, rampCapturePct: 50, overlapPct: 15 },
-  upside: { label: "Upside", pricePoints: 1, priceCapturePct: 85, winPoints: 4, winCapturePct: 85, nationalAccounts: 2, accountFirstYearPct: 70, accountCapturePct: 80, rampMonthsSaved: 3, rampCapturePct: 65, overlapPct: 20 }
+  conservative: { label: "Conservative", targetAnnualProposals: "", targetAvgDealValue: "", pricePoints: 0.25, priceCapturePct: 60, winPoints: 1, winCapturePct: 60, nationalAccounts: 0, accountFirstYearPct: 40, accountCapturePct: 60, rampMonthsSaved: 1, rampCapturePct: 30, renewalPoints: "", renewalCapturePct: 100, overlapPct: 10 },
+  expected: { label: "Expected", targetAnnualProposals: "", targetAvgDealValue: "", pricePoints: 0.5, priceCapturePct: 70, winPoints: 2, winCapturePct: 70, nationalAccounts: 1, accountFirstYearPct: 50, accountCapturePct: 70, rampMonthsSaved: 2, rampCapturePct: 50, renewalPoints: "", renewalCapturePct: 100, overlapPct: 15 },
+  upside: { label: "Upside", targetAnnualProposals: "", targetAvgDealValue: "", pricePoints: 1, priceCapturePct: 85, winPoints: 4, winCapturePct: 85, nationalAccounts: 2, accountFirstYearPct: 70, accountCapturePct: 80, rampMonthsSaved: 3, rampCapturePct: 65, renewalPoints: "", renewalCapturePct: 100, overlapPct: 20 }
 };
 export const DEFAULT_ACTIVE = { pricing: true, wins: true, accounts: true, ramp: true };
 // Refuse totals above the shared model/cost bound instead of displaying
@@ -30,6 +31,9 @@ const BOUNDS = {
   grossMarginPct:[0,100], newAccountsAnnualValue:[0,1e12],
   newHires:[0,1e7], rampMonths:[0,120], annualSellerRevenue:[0,1e12],
   pipelineValue:[0,1e14], pipelinePeriodWeeks:[1,520], pipelineRevenueConversionPct:[0,100], pipelineAttributionPct:[0,100],
+  baselineRenewalRatePct:[0,100], annualRenewalEligibleRevenue:[0,1e12], renewalMarginPct:[0,100],
+  renewalPoints:[0,100], renewalCapturePct:[0,100],
+  targetAnnualProposals:[0,1e9], targetAvgDealValue:[0,1e12],
   pricePoints:[0,100], priceCapturePct:[0,100], winPoints:[0,100], winCapturePct:[0,100],
   nationalAccounts:[0,1e7], accountFirstYearPct:[0,100], accountCapturePct:[0,100],
   rampMonthsSaved:[0,120], rampCapturePct:[0,100], overlapPct:[0,100]
@@ -40,7 +44,7 @@ export function parseValue(raw, key) {
   const value = Number(raw);
   const bounds = BOUNDS[key] ?? [0,Number.MAX_SAFE_INTEGER];
   if (!Number.isFinite(value) || value < bounds[0] || value > bounds[1]) return { value:null, error:"Outside allowed range" };
-  if (["programMonths","participantCount","annualProposals","newHires","nationalAccounts","pipelinePeriodWeeks"].includes(key) && !Number.isInteger(value)) return { value:null, error:"Must be a whole number" };
+  if (["programMonths","participantCount","annualProposals","targetAnnualProposals","newHires","nationalAccounts","pipelinePeriodWeeks"].includes(key) && !Number.isInteger(value)) return { value:null, error:"Must be a whole number" };
   return { value, error:null };
 }
 /**
@@ -176,8 +180,38 @@ export function calculate(input, scenario, enabled=DEFAULT_ACTIVE) {
   return {cost,costMode:costResult.mode,costBreakdown:costResult,parts,
     knownBenefit:overlap===null||!totalWithinRange?null:Math.max(0,known-deduction),
     deduction,benefit,net,roi,multiple,simplePaybackMonths,
-    breakEvenPricePoints,breakEvenStatus,complete,problems};
+    breakEvenPricePoints,breakEvenStatus,complete,problems,renewal:calculateRenewalSensitivity(input,scenario),proposal:calculateProposalSensitivity(input,scenario)};
 }
+/** Optional, non-additive sensitivity for the existing renewal-eligible revenue cohort.
+ * Revenue-weighted renewal rate excludes price increases, expansion and new accounts.
+ * No multi-year cohort compounding; the eligible annual pool is held constant.
+ */
+export function calculateRenewalSensitivity(input,scenario) {
+  const keys=["baselineRenewalRatePct","renewalPoints","renewalCapturePct"];
+  const moneyKeys=["annualRenewalEligibleRevenue","renewalMarginPct","programMonths"];
+  const supplied=v=>v!==undefined&&v!==null&&String(v).trim()!=="";
+  const configured=supplied(scenario.renewalPoints);
+  const visible=configured||["baselineRenewalRatePct","annualRenewalEligibleRevenue","renewalMarginPct"].some(k=>supplied(input[k]));
+  const problems=[],v={};
+  for(const key of [...keys,...moneyKeys]){
+    const parsed=parseValue(key==="renewalPoints"||key==="renewalCapturePct"?scenario[key]:input[key],key);
+    v[key]=parsed.value;
+    if(parsed.error&&configured)problems.push({field:key,message:parsed.error});
+  }
+  const baseline=v.baselineRenewalRatePct, proposed=v.renewalPoints, capture=v.renewalCapturePct;
+  const feasible=baseline!==null&&proposed!==null&&baseline+proposed<=100;
+  if(configured&&baseline!==null&&proposed!==null&&!feasible)
+    problems.push({field:"renewalPoints",message:"Current renewal rate plus proposed improvement exceeds 100%"});
+  const operatingComplete=configured&&feasible&&capture!==null;
+  const realizedPoints=operatingComplete?proposed*capture/100:null;
+  const possibleRate=realizedPoints===null?null:baseline+realizedPoints;
+  const complete=operatingComplete&&moneyKeys.every(k=>v[k]!==null);
+  const retainedRevenue=complete?v.annualRenewalEligibleRevenue*realizedPoints/100*v.programMonths/12:null;
+  const contribution=retainedRevenue===null?null:retainedRevenue*v.renewalMarginPct/100;
+  return {configured,visible,operatingComplete,complete,baseline,proposedPoints:proposed,
+    realizedPoints,possibleRate,retainedRevenue,contribution,problems,includesInRoi:false};
+}
+
 /**
  * Optional customer-specific pipeline bridge.
  * Pipeline is NOT booked revenue or ROI; deliberately excluded from calculate().
@@ -208,6 +242,40 @@ export function calculatePipelineBridge(input) {
   return {complete:true,problems:[],periodWeeks:values.pipelinePeriodWeeks,
     pipelineValue:values.pipelineValue,modeledClosedRevenue,
     modeledGrossProfit,scenarioAllocatedProfit,includesInRoi:false};
+}
+
+/** Independent proposal-volume / average-order-value sensitivity.
+ * Blank targets mean unchanged baseline. Signed differences are preserved;
+ * this alternative replaces neither the core win driver nor the ROI total.
+ * Expected deal counts may be fractional; no time savings or attribution is inferred.
+ */
+export function calculateProposalSensitivity(input,scenario){
+  const supplied=v=>v!==null&&v!==undefined&&String(v).trim()!=="";
+  const configured=supplied(scenario.targetAnnualProposals)||supplied(scenario.targetAvgDealValue);
+  const empty={configured,complete:false,baselineProposals:null,targetProposals:null,baselineWins:null,targetWins:null,baselineDealValue:null,targetDealValue:null,baselineRevenue:null,targetRevenue:null,revenueDelta:null,contributionDelta:null,includesInRoi:false};
+  if(!configured)return {...empty,problems:[]};
+  const problems=[],v={};
+  for(const key of ["annualProposals","baselineWinRatePct","avgDealValue","grossMarginPct","programMonths","winPoints","winCapturePct","targetAnnualProposals","targetAvgDealValue"]){
+    const source=["winPoints","winCapturePct","targetAnnualProposals","targetAvgDealValue"].includes(key)?scenario:input;
+    const raw=key==="targetAnnualProposals"&&!supplied(source[key])?input.annualProposals:key==="targetAvgDealValue"&&!supplied(source[key])?input.avgDealValue:source[key];
+    const parsed=parseValue(raw,key);v[key]=parsed.value;
+    if(parsed.error)problems.push({field:key,message:parsed.error});
+  }
+  if(v.baselineWinRatePct!==null&&v.winPoints!==null&&v.baselineWinRatePct+v.winPoints>100)
+    problems.push({field:"winPoints",message:"Baseline win rate plus improvement exceeds 100%"});
+  if(problems.length)return {...empty,problems};
+  const baselineWins=v.annualProposals*v.baselineWinRatePct/100;
+  const targetWins=v.targetAnnualProposals*(v.baselineWinRatePct+v.winPoints*v.winCapturePct/100)/100;
+  const scale=v.programMonths/12;
+  const baselineRevenue=baselineWins*v.avgDealValue*scale;
+  const targetRevenue=targetWins*v.targetAvgDealValue*scale;
+  const revenueDelta=targetRevenue-baselineRevenue;
+  const contributionDelta=revenueDelta*v.grossMarginPct/100;
+  if([baselineRevenue,targetRevenue,revenueDelta,contributionDelta].some(n=>!Number.isFinite(n)||Math.abs(n)>MAX_MODELED_DOLLARS))
+    return {...empty,problems:[{field:"proposalSensitivity",message:"Financial result exceeds supported precision range"}]};
+  return {...empty,complete:true,problems,baselineProposals:v.annualProposals,targetProposals:v.targetAnnualProposals,
+    baselineWins,targetWins,baselineDealValue:v.avgDealValue,targetDealValue:v.targetAvgDealValue,
+    baselineRevenue,targetRevenue,revenueDelta,contributionDelta};
 }
 
 export const MONEY = value=>value===null?"Needs input":new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(value);

@@ -584,3 +584,18 @@ body[data-stage="present"] .journey{display:block}
 
 #present-reference-sources{overflow-wrap:anywhere;white-space:normal;border-top:1px solid var(--hairline);padding-top:8px}
 @media print{#present-reference-sources{display:block!important;font-size:9pt;line-height:1.4}}
+
+/* Driver rows are actionable, not just readiness indicators. */
+.model-stage #levers{grid-template-columns:1fr}
+.model-stage .lever{gap:12px;align-items:start;padding:12px 0}
+.lever-assumption-summary{font-size:12px;color:var(--stable);line-height:1.45;margin-top:5px;overflow-wrap:anywhere}
+.edit-assumptions{display:inline-block;font:inherit;font-size:12px;font-weight:700;color:var(--stable);background:#f1f6fc;border:1px solid #b8c8da;border-radius:7px;padding:7px 10px;margin-top:6px;cursor:pointer}
+.edit-assumptions:focus-visible{outline:3px solid #00aded;outline-offset:2px}
+.assumption-group .section-note,.assumption-group>.edit-assumptions{grid-column:1/-1}
+#baseline-renewal-card[hidden],#present-renewal-panel[hidden]{display:none!important}
+#renewal-source-notes{overflow-wrap:anywhere}
+@media(max-width:520px){.model-stage .lever{grid-template-columns:auto minmax(0,1fr)}.model-stage .lever>div:last-child{grid-column:2;text-align:left!important}.renewal-lever .pill{font-size:10px}}
+
+.model-stage .toggle{flex-direction:column;gap:4px;align-items:center}
+.driver-check-label{font-size:10px;color:var(--stable);white-space:nowrap}
+.model-stage .toggle input{width:20px;height:20px}

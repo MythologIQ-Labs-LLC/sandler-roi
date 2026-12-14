@@ -1,7 +1,7 @@
 /* Pure behavioral baselines versus hypothetical operating changes.
  * Never treat a projection as achieved or as evidence of training causation.
  */
-import {parseValue} from "./roi.mjs";
+import {parseValue,calculateRenewalSensitivity} from "./roi.mjs";
 
 function value(source,key){
   const result=parseValue(source[key],key);
@@ -35,6 +35,27 @@ export function behaviorJourney(inputs,scenario,active){
       change:complete?delta.toFixed(1)+" months faster":"Review ramp assumptions",
       complete
     });
+  }
+  if(active.pricing!==false){
+    const points=value(scenario,"pricePoints"),capture=value(scenario,"priceCapturePct");
+    const complete=points!==null&&capture!==null&&value(inputs,"discountedRevenue")!==null&&value(inputs,"priceProfitFlowPct")!==null;
+    rows.push({key:"pricing",label:"Price retention",current:"Current discount level not collected",
+      possible:complete?(points*capture/100).toFixed(2)+" points of modeled improvement":"Needs input",
+      change:complete?"Proposed "+points.toFixed(2)+" points; "+capture.toFixed(1)+"% modeled realization":"Review pricing inputs",complete});
+  }
+  if(active.accounts!==false){
+    const count=value(scenario,"nationalAccounts"),firstYear=value(scenario,"accountFirstYearPct"),capture=value(scenario,"accountCapturePct");
+    const complete=count!==null&&firstYear!==null&&capture!==null&&value(inputs,"newAccountsAnnualValue")!==null&&value(inputs,"grossMarginPct")!==null;
+    rows.push({key:"accounts",label:"Major accounts",current:"Current account count not collected",
+      possible:complete?count+" additional proposed account"+(count===1?"":"s"):"Needs input",
+      change:complete?firstYear.toFixed(1)+"% first-year revenue capture; "+capture.toFixed(1)+"% modeled realization":"Review account assumptions",complete});
+  }
+  const renewal=calculateRenewalSensitivity(inputs,scenario);
+  if(renewal.visible){
+    rows.push({key:"renewal",label:"Revenue renewal rate",current:format(renewal.baseline,"%"),
+      possible:format(renewal.possibleRate,"%"),
+      change:renewal.operatingComplete?"+"+renewal.realizedPoints.toFixed(1)+" percentage points (modeled; "+renewal.proposedPoints.toFixed(1)+" proposed)":"Review renewal baseline and improvement",
+      complete:renewal.operatingComplete});
   }
   return rows;
 }
