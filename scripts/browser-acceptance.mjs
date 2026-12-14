@@ -555,6 +555,8 @@ try{
   assert.equal(await evaluate('document.querySelectorAll("form,input").length'),0);
   assert.equal(await evaluate('document.querySelector(".access-details").open'),false,'Data disclosure starts collapsed');
   assert.equal(await evaluate('document.querySelectorAll("#enter-workspace").length'),1,'Single primary arrival action');
+  assert.equal(await evaluate('document.querySelectorAll(".reserve-art[aria-hidden=true]").length'),1,'Local architectural artwork');
+  assert.equal(await evaluate('document.querySelectorAll(".reserve-art a,.reserve-art script,.reserve-art foreignObject").length'),0,'Decorative SVG must be inert');
   await evaluate('document.querySelector(".access-details summary").click()');
   assert.equal(await evaluate('document.querySelector(".access-details").open'),true,'Data handling disclosure opens');
   await evaluate('document.querySelector(".access-details summary").click()');
@@ -564,6 +566,7 @@ try{
   await evaluate('document.getElementById("enter-workspace").click()');
   await until(()=>evaluate('document.querySelectorAll(".tool").length===2'),'arrival workspace link');
   assert.equal(await evaluate('document.querySelectorAll(".tool.featured").length'),1,'Exactly one primary tool');
+  assert.equal(await evaluate('document.querySelectorAll(".tool-illustration svg[aria-hidden=true]").length'),2,'Both tools have local decorative vector art');
   assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+2'),'workspace horizontal overflow');
   const workspaceShot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
   await writeFile(join(output,'marin-workspace-'+width+'.png'),Buffer.from(workspaceShot.data,'base64'));

@@ -548,10 +548,10 @@ function render(){
     }
     comparison.append(tr);
   }
-  const ref=document.createElement("div");ref.className="bar-row";
+  const ref=document.createElement("div");ref.className="bar-row investment-row";
   const label=document.createElement("span");label.textContent="Investment";
   const track=document.createElement("div");track.className="bar-track";
-  const fill=document.createElement("div");fill.className="bar-fill";fill.style.width=(result.cost===null?0:result.cost/max*100)+"%";fill.style.background="#64758c";track.append(fill);
+  const fill=document.createElement("div");fill.className="bar-fill";fill.style.width=(result.cost===null?0:result.cost/max*100)+"%";track.setAttribute("role","img");track.setAttribute("aria-label","Program investment: "+(result.cost===null?"unknown":MONEY(result.cost)));track.append(fill);
   const total=document.createElement("strong");total.textContent=MONEY(result.cost);
   ref.append(label,track,total);bars.append(ref);
   put("payback",simplePaybackDisplay(result.simplePaybackMonths,inputs.programMonths,{compact:true}));
