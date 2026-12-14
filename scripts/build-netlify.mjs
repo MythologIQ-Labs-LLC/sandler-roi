@@ -14,13 +14,14 @@ await patch("index.html",[
  ['href="./tools/" id="enter-workspace">Enter workspace','href="/survey/" id="enter-workspace">Start discovery survey'],
  ['href="./workbench.html?start=manual"','href="/login"'],
  ['Start a business case <svg','Advisor sign in <svg'],
- ['For the restricted Netlify pilot, sign-in is handled by the hosting service before this page opens. No credentials are collected here. The public demonstration is not a protected client portal. Customer data is processed in the browser; exported files require approved storage.','Discovery is open to visitors. The financial workspace requires advisor sign-in. Review your answers before choosing to send them. If online submission is unavailable, save a copy and share it through an approved channel.']
+ ['For the restricted Netlify pilot, sign-in is handled by the hosting service before this page opens. No credentials are collected here. The public demonstration is not a protected client portal. Customer data is processed in the browser; exported files require approved storage.','Discovery is open to visitors. The financial workspace requires advisor sign-in. Your survey and business case data stay in your browser unless you choose to export a file.']
 ]);
-await patch("tools/index.html",[['Return to advisory access</a>','Return to advisory access</a> · <a href="/logout">Sign out</a>'],['<div class="choices">','<p><a class="action" href="/inbox/">Review discovery inbox →</a></p><div class="choices">']]);
+await patch("tools/index.html",[['Return to advisory access</a>','Return to advisory access</a> · <a href="/logout">Sign out</a>'],['<div class="choices">','<div class="choices">']]);
 await patch("workbench.html",[['<a class="btn btn-dark" href="./tools/">All tools</a>','<a class="btn btn-dark" href="./tools/">All tools</a><a class="btn btn-dark" href="/logout">Sign out</a>']]);
 await patch("survey/index.html",[
- ["connect-src 'none'","connect-src 'self'"],
+ ['<a class="back-link" href="../tools/">All tools</a>','<a class="back-link" href="../">Welcome</a>'],
  ['Open in ROI Workbench</button>','Advisor only: open in ROI Workbench</button>'],
- ['<div class="export-bar">','<section id="hosted-submission" class="review-section" hidden><h3>Send your answers to Marin</h3><p>Protected test preview: enter fictional information only. Use a business name starting with Example and an example.com email address.</p><label for="submission-name">Sample contact name</label><input id="submission-name" maxlength="120" autocomplete="off"><label for="submission-email">Sample email address</label><input id="submission-email" type="email" maxlength="254" autocomplete="off"><p><label><input id="submission-consent" type="checkbox"> I agree to send these fictional answers to the advisor test inbox.</label></p><button type="button" id="submit-discovery" class="primary">Submit securely</button><p id="submission-status" role="status" aria-live="polite"></p></section><div class="export-bar">'],
- ['No automatic saving or submission','Answers are sent only after you choose to submit']
+ ['<p class="eyebrow">REVIEW &amp; EXPORT</p>','<p class="eyebrow">REVIEW &amp; SAVE</p>'],
+ ['<p>Check your answers. Choose <strong>Open in ROI Workbench</strong> to use them in your business case, or save a file to open later.</p>','<p>Check your answers and save a discovery file to share with your advisor. Advisors can also open the answers in the Workbench.</p>'],
+ ['<button id="download-intake" type="button">Download intake JSON for later</button>','<button id="download-intake" type="button">Save discovery file</button>']
 ]);
