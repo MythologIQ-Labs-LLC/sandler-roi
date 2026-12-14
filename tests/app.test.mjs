@@ -374,6 +374,29 @@ test("representative UI integration: cost scope, sourcing, export and legacy imp
       await elements.get("present").trigger("click");
       assert.equal(document.body.dataset.stage,"compare");
     });
+    await t.test("quick mode preserves comprehensive assumptions and saves mode",async()=>{
+      const mode=elements.get("model-mode");
+      const prior=elements.get("benefit").textContent;
+      const before=elements.get("field-pricePoints").value;
+      mode.value="quick";await mode.trigger("change");
+      assert.equal(document.body.dataset.modelMode,"quick");
+      assert.equal(elements.get("levers").children.length,0);
+      assert.match(elements.get("report-mode").textContent,/Quick business case/);
+      await elements.get("export-json").trigger("click");
+      const saved=JSON.parse(await downloads.at(-1).blob.text());
+      assert.equal(saved.modelMode,"quick");assert.equal(saved.active.pricing,true);
+      assert.equal(saved.scenarios[saved.selected].pricePoints,Number(before));
+      assert.equal(saved.calculated.parts.pricing.status,"excluded");
+      mode.value="comprehensive";await mode.trigger("change");
+      assert.equal(document.body.dataset.modelMode,"comprehensive");
+      assert.equal(elements.get("benefit").textContent,prior);
+      assert.equal(elements.get("field-pricePoints").value,before);
+      const file=elements.get("import-file");
+      file.files=[{size:1024,text:async()=>JSON.stringify(saved)}];
+      await file.trigger("change",{target:file});
+      assert.equal(document.body.dataset.modelMode,"quick");
+      mode.value="comprehensive";await mode.trigger("change");
+    });
     await t.test("print action opens the customer-facing presentation step",async()=>{
       await steps[1].trigger("click");
       await elements.get("print").trigger("click");

@@ -316,3 +316,14 @@ export function calculateConservativeOutlook(input,conservative,enabled=DEFAULT_
   if(yearOne.complete&&yearTwo.complete&&!cumulative.complete)problems.push({field:"cumulative",message:"Combined outlook exceeds supported precision range"});
   return {reference,yearOne,yearTwo,cumulative,problems,includesInSelectedRoi:false};
 }
+
+/** Quick case is a reversible view of the same customer and scenario.
+ * Only the win-rate driver participates; pricing, accounts and ramp are
+ * excluded, and the cross-driver overlap deduction is not applicable.
+ * Optional volume/order-value analysis remains separate, never additive.
+ */
+export function modelConfiguration(mode,scenario,enabled=DEFAULT_ACTIVE){
+  if(mode!=="quick")return {scenario:{...scenario},enabled:{...enabled}};
+  return {scenario:{...scenario,overlapPct:0,renewalPoints:""},
+    enabled:{pricing:false,wins:true,accounts:false,ramp:false}};
+}

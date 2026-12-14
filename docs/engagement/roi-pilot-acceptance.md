@@ -50,3 +50,7 @@ John must be able to understand and forward an internally consistent brief witho
 ## Implementation checkpoint: conservative outlook
 
 ROI-01: executive brief now includes entered business challenges/objectives, the existing selected-period narrative, a conservative horizon comparison, a proposed inaction view and next decision. Standalone print qualification remains outstanding. ROI-02/03: independent conservative annual reference, explicit year-one/year-two cost and realization inputs, cumulative net/ROI and non-additive foregone contribution implemented. John has not approved the unchanged-baseline definition or year-two assumptions. All new numeric fields are blank by default. No changes to combined selected-period ROI. Full native/browser qualification and customer acceptance remain open.
+
+## Implementation checkpoint: quick business case
+
+ROI-07: implemented reversible Quick/Comprehensive selector with shared customer record, win-rate-only aggregate, same investment/evidence rules, optional non-additive proposal volume/order-value analysis and confirmed blank-case action. Existing comprehensive assumptions and exclusions retained on mode switch and JSON save/load. Synthetic USD 6,000 annual fee fixture checks USD 20,000 contribution and USD 14,000 net; not actual SCA or COIT data. Full UI and print acceptance pending; reviewed order-value integration remains ROI-04/06 work.

@@ -185,7 +185,7 @@
     <div class="eyebrow" id="step-eyebrow">01 / DISCOVER THE BASELINE</div>
     <h1 id="step-title">Start with the customer's numbers.</h1>
     <p id="step-description">Build the case around the customer's figures, confirming where each number came from.</p>
-  </div><button type="button" id="step-next" class="btn btn-primary no-print">Continue to Model</button></div>
+  </div><div class="stage-actions no-print"><label for="model-mode">Modeling mode</label><select id="model-mode"><option value="comprehensive">Comprehensive</option><option value="quick">Quick business case</option></select><button type="button" id="step-next" class="btn btn-primary">Continue to Model</button></div></div>
   <div class="shell" id="main-workbench">
     <aside class="side no-print" aria-label="Discovery workspace">
       <nav class="discover-tabbar no-print"><div class="discover-panel-nav" aria-label="Discovery workspace tabs">
@@ -200,6 +200,7 @@
       <section class="card panel" id="panel-engagement" role="tabpanel" aria-labelledby="tab-engagement" tabindex="0" data-discover-panel="engagement">
         <h2>Customer &amp; investment</h2>
         <p class="small" style="margin:4px 0 10px">Illustrative defaults. Replace with the customer's figures.</p>
+        <p class="small" id="mode-notice"></p><button type="button" id="quick-start" class="btn no-print" hidden>Start blank quick case</button>
         <div class="stack" id="identity-fields"></div>
         <div class="divider"></div>
         <div class="two" id="cost-fields"></div>
@@ -239,7 +240,7 @@
           <div class="baseline-point"><span>Current proposal win rate</span><strong id="baseline-win">—</strong><small class="baseline-source" id="baseline-source-win">Source not confirmed</small><button class="edit-baseline" type="button" data-edit-baseline="baselineWinRatePct">Edit value</button></div>
           <div class="baseline-point"><span>Annual proposals</span><strong id="baseline-proposals">—</strong><small class="baseline-source" id="baseline-source-proposals">Source not confirmed</small><button class="edit-baseline" type="button" data-edit-baseline="annualProposals">Edit value</button></div>
           <div class="baseline-point"><span>Average deal value</span><strong id="baseline-deal">—</strong><small class="baseline-source" id="baseline-source-deal">Source not confirmed</small><button class="edit-baseline" type="button" data-edit-baseline="avgDealValue">Edit value</button></div>
-          <div class="baseline-point"><span>Current seller ramp</span><strong id="baseline-ramp">—</strong><small class="baseline-source" id="baseline-source-ramp">Source not confirmed</small><button class="edit-baseline" type="button" data-edit-baseline="rampMonths">Edit value</button></div>
+          <div class="baseline-point comprehensive-only"><span>Current seller ramp</span><strong id="baseline-ramp">—</strong><small class="baseline-source" id="baseline-source-ramp">Source not confirmed</small><button class="edit-baseline" type="button" data-edit-baseline="rampMonths">Edit value</button></div>
         </div>
         <div class="baseline-point" id="baseline-renewal-card" hidden><span>Current revenue renewal rate</span><strong id="baseline-renewal">—</strong><small class="baseline-source" id="baseline-source-renewal">Source not confirmed</small><button class="edit-baseline" type="button" data-edit-baseline="baselineRenewalRatePct">Edit value</button></div>
         <div class="baseline-investment">
@@ -253,7 +254,7 @@
       <section class="card panel model-stage" data-workbench-step="model">
         <div class="flex-heading">
           <div><div class="eyebrow">02 · Build a working hypothesis</div><h2 id="model-ownership-title">What could improve for the customer?</h2></div>
-          <span class="small">Exclude irrelevant drivers</span>
+          <span class="small comprehensive-only">Exclude irrelevant drivers</span>
         </div>
         <p class="section-note">Explore the operating assumptions first. The combined financial results come at the end.</p>
         <div id="model-behavior" class="behavior-strip behavior-preview"></div>
@@ -261,7 +262,7 @@
         <div class="divider"></div>
         <div class="flex-heading"><h2>Working assumptions</h2><span class="small" id="model-scenario-note">Explore one working hypothesis</span></div>
         <div id="assumptions" class="two"></div>
-        <p id="model-renewal-note" class="section-note" role="status"></p>
+        <p id="model-renewal-note" class="section-note comprehensive-only" role="status"></p>
         <p id="model-proposal-note" class="section-note" role="status"></p>
         <details class="outlook-editor">
           <summary>Executive brief and conservative two-year outlook (optional)</summary>
@@ -289,7 +290,7 @@
             <p class="section-note">Confirm the customer's priorities, budget, and decision process before presenting a proposal.</p>
           </div>
         </div>
-        <p id="compare-renewal-note" class="section-note"></p>
+        <p id="compare-renewal-note" class="section-note comprehensive-only"></p>
         <p id="compare-proposal-note" class="section-note"></p>
         <p id="compare-warning" class="section-note" role="status">Review pending.</p>
         <p class="section-note">The financial opportunity and alternative scenarios appear in Present. All preceding figures remain editable.</p>
@@ -317,7 +318,7 @@
         <p id="reveal-warning" class="section-note" role="status"></p>
       </section>
       <section class="pitch executive-brief" data-workbench-step="present">
-        <div class="eyebrow">Executive conversation summary</div>
+        <div class="eyebrow">Executive conversation summary</div><p class="section-note" id="report-mode"></p>
         <h2 id="pitch-title" style="margin-bottom:10px">The customer's business case</h2>
         <p id="pitch-text" style="margin-bottom:12px"></p>
         <div class="brief-context">
@@ -391,7 +392,7 @@
         <p class="section-note" id="proposal-present-note"></p>
       </section>
       
-      <details class="card panel optional-analysis" data-workbench-step="present">
+      <details class="card panel optional-analysis comprehensive-only" data-workbench-step="present">
         <summary>Optional pipeline sensitivity (excluded from ROI)</summary>
         <div class="inside"><div class="eyebrow">Optional analysis · Excluded from ROI</div>
         <div class="flex-heading"><h2 id="pipeline-heading">Pipeline-to-value bridge</h2><span class="pill">Not additive</span></div>

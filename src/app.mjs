@@ -1,4 +1,4 @@
-import { DEFAULT_INPUTS, SCENARIOS, DEFAULT_ACTIVE, calculate, calculatePipelineBridge, calculateConservativeOutlook, parseValue, MONEY, PERCENT } from "./roi.mjs";
+import { DEFAULT_INPUTS, SCENARIOS, DEFAULT_ACTIVE, calculate, calculatePipelineBridge, calculateConservativeOutlook, modelConfiguration, parseValue, MONEY, PERCENT } from "./roi.mjs";
 import { BASELINE_FIELDS, EVIDENCE_STATUSES, MAX_EVIDENCE_SOURCE_LENGTH, defaultEvidence, normalizeEvidence, requiredEvidenceKeys, assessEvidence } from "./evidence.mjs";
 import { CSV_FIELDS, CSV_LABELS, CSV_TEMPLATE_HEADERS, prepareCSV, suggestMapping, mappedCSVPreview, buildCSVImport } from "./csv-import.mjs";
 import {behaviorJourney} from "./story.mjs";
@@ -15,6 +15,11 @@ let evidence=defaultEvidence(inputs);
 let scenarios=clone(SCENARIOS);
 let active=clone(DEFAULT_ACTIVE);
 let selected="expected";
+let modelMode="comprehensive";
+const effective=(scenario)=>modelConfiguration(modelMode,scenario,active);
+const modelResult=(scenario)=>{const c=effective(scenario);return calculate(inputs,c.scenario,c.enabled);};
+const modelOutlook=()=>{const c=effective(scenarios.conservative);return calculateConservativeOutlook(inputs,c.scenario,c.enabled);};
+const effectiveActive=()=>effective(scenarios[selected]).enabled;
 let intakeRecord=null, pendingIntake=null;
 let currentStep="discover", priorStep="compare", presentationSeen=false;
 let discoveryPanel="engagement";
@@ -180,12 +185,12 @@ function field(key,parent,source,update,descriptor) {
 
 function renderEvidenceEditor(){
   const container=$("evidence-register");container.replaceChildren();
-  const keys=requiredEvidenceKeys(inputs,active);
+  const keys=requiredEvidenceKeys(inputs,effectiveActive());
   const pipelineKeys=["pipelineValue","pipelinePeriodWeeks","pipelineRevenueConversionPct","pipelineAttributionPct"];
-  if(pipelineKeys.some(key=>inputs[key]!=="" && inputs[key]!==null))
+  if(modelMode!=="quick"&&pipelineKeys.some(key=>inputs[key]!=="" && inputs[key]!==null))
     for(const key of pipelineKeys)keys.push(key);
   const renewalKeys=["baselineRenewalRatePct","annualRenewalEligibleRevenue","renewalMarginPct"];
-  if(renewalKeys.some(key=>inputs[key]!==""&&inputs[key]!==null&&inputs[key]!==undefined))
+  if(modelMode!=="quick"&&renewalKeys.some(key=>inputs[key]!==""&&inputs[key]!==null&&inputs[key]!==undefined))
     for(const key of renewalKeys)keys.push(key);
   for(const key of [...new Set(keys)]){
     const record=evidence[key]||{status:"unconfirmed",source:""};
@@ -239,7 +244,8 @@ function renderFields(){
   for(const key of ["yearOneInvestment","yearOneBenefitPct","yearTwoInvestment","yearTwoBenefitPct"])field(key,$("outlook-fields"),inputs,(k,v)=>{inputs[k]=v;},inputSpecs);
   for(const key of ["businessChallenges","businessObjectives"])field(key,$("decision-context-fields"),inputs,(k,v)=>{inputs[k]=v;},inputSpecs);
   for(const group of groups){
-    const det=document.createElement("details");det.open=group.title==="Pricing discipline";
+    const det=document.createElement("details");det.open=group.title===(modelMode==="quick"?"Pipeline conversion":"Pricing discipline");
+    det.hidden=modelMode==="quick"&&group.title!=="Pipeline conversion";
     const summary=document.createElement("summary");summary.textContent=group.title;
     const inside=document.createElement("div");inside.className="inside";
     for(const key of group.keys) field(key,inside,inputs,(k,v)=>{inputs[k]=v;},inputSpecs);
@@ -264,6 +270,7 @@ function renderAssumptions(){
   ];
   for(const [name,keys] of sections){
     const group=document.createElement("fieldset");group.className="assumption-group";
+    group.hidden=modelMode==="quick"&&!keys.includes("winPoints")&&!keys.includes("targetAnnualProposals");
     const title=document.createElement("legend");title.textContent=name;group.append(title);
     if(keys.includes("renewalPoints")){
       const note=document.createElement("p");note.className="section-note";note.id="model-renewal-baseline";
@@ -367,7 +374,13 @@ function breakEvenDisplay(result){
 
 function render(){
   document.querySelectorAll("[data-scenario]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.scenario===selected)));
-  const scenario=scenarios[selected], result=calculate(inputs,scenario,active);
+  const config=effective(scenarios[selected]),scenario=config.scenario,result=modelResult(scenarios[selected]);
+  const selectedDrivers=config.enabled;
+  document.body.dataset.modelMode=modelMode;
+  $("model-mode").value=modelMode;
+  $("quick-start").hidden=modelMode!=="quick";
+  put("mode-notice",modelMode==="quick"?"Quick business case: only proposal win-rate contribution enters ROI. Optional volume and order-value sensitivity is separate. Advanced assumptions are preserved.":"Comprehensive analysis: include relevant drivers and review overlap before presenting.");
+  put("report-mode",modelMode==="quick"?"Quick business case · Win-rate contribution only":"Comprehensive analysis · Selected value drivers");
   const customer=customerCopy(inputs.prospect);
   put("step-title",{
     discover:"Start with "+customer.possessive+" numbers.",
@@ -386,7 +399,7 @@ function render(){
   put("review-title","Review "+customer.possessive+" figures and assumptions");
   put("review-description","Confirm the current figures, proposed improvements and investment with the customer before reviewing modeled financial results.");
   put("reveal-heading","Where "+customer.subject+" stands. What could change.");
-  const requiredReferenceKeys=requiredEvidenceKeys(inputs,active).filter(key=>evidence[key]?.status==="external-reference");
+  const requiredReferenceKeys=requiredEvidenceKeys(inputs,selectedDrivers).filter(key=>evidence[key]?.status==="external-reference");
   const referenceCount=requiredReferenceKeys.length;
   put("reveal-description",referenceCount
     ? "Some baselines use published references, not this customer's measured results. Modeled future outcomes are hypotheses, not achieved results."
@@ -418,7 +431,7 @@ function render(){
   const renewal=result.renewal;
   put("baseline-renewal",baselineText("baselineRenewalRatePct",v=>v.toFixed(1)+"%"));
   put("baseline-source-renewal",provenanceLabel("baselineRenewalRatePct"));
-  $("baseline-renewal-card").hidden=!renewal.visible;
+  $("baseline-renewal-card").hidden=modelMode==="quick"||!renewal.visible;
   put("model-renewal-baseline","Current revenue renewal rate (Discover): "+baselineText("baselineRenewalRatePct",v=>v.toFixed(1)+"%")+
     ". "+provenanceLabel("baselineRenewalRatePct")+". This is not a scenario assumption.");
   const renewalProblems=renewal.problems.map(p=>(inputSpecs[p.field]?.[0]||assumptionSpecs[p.field]?.[0]||p.field)+": "+p.message);
@@ -458,7 +471,7 @@ function render(){
   put("present-cost-basis",result.costMode==="fees"?"Fee-only investment; other training expenses excluded.":"Expanded user-declared investment; not independently verified.");
   put("cost-extras",result.costMode==="fees"?"Other training costs are excluded.":
     "Fees: "+MONEY(result.costBreakdown.feeCost)+" + other modeled costs: "+MONEY(result.costBreakdown.additionalCost)+".");
-  const proof=assessEvidence(inputs,evidence,active);
+  const proof=assessEvidence(inputs,evidence,selectedDrivers);
   const publishedReferenceCount=Object.values(evidence).filter(record=>record.status==="external-reference").length;
   put("evidence-summary",proof.requiredCount+" required inputs: "+proof.illustrative.length+" illustrative, "+proof.unconfirmed.length+
     " unconfirmed, "+proof.missingSources.length+" citations missing a reference. Not independently verified.");
@@ -489,7 +502,7 @@ function render(){
   put("reveal-warning",issueLabels.length
     ?"Financial outcome incomplete: "+issueLabels.join("; ")
     :"Scenario outputs are illustrative. Review the underlying sources and assumptions before making claims.");
-  const behavioralChanges=behaviorJourney(inputs,scenario,active);
+  const behavioralChanges=behaviorJourney(inputs,scenario,selectedDrivers).filter(row=>modelMode!=="quick"||row.key==="wins");
   renderBehavior("model-behavior",behavioralChanges);
   renderBehavior("compare-behavior",behavioralChanges);
   renderBehavior("present-behavior",behavioralChanges);
@@ -497,7 +510,7 @@ function render(){
     ?"Editing "+scenario.label.toLowerCase()+" scenario assumptions"
     :"Editable working hypothesis; alternatives appear in Present");
   const levers=$("levers");levers.replaceChildren();
-  for(const name of Object.keys(leverSpecs))levers.append(item(name,result.parts[name],active[name]));
+  if(modelMode!=="quick")for(const name of Object.keys(leverSpecs))levers.append(item(name,result.parts[name],selectedDrivers[name]));
   const renewalRow=document.createElement("div");renewalRow.className="lever renewal-lever";
   const renewalBadge=document.createElement("span");renewalBadge.className="pill";renewalBadge.textContent="Optional";
   const renewalDescription=document.createElement("div");
@@ -508,7 +521,7 @@ function render(){
   const renewalAction=document.createElement("div");
   const renewalStatus=document.createElement("div");renewalStatus.className="status";renewalStatus.textContent=renewal.configured?(renewal.operatingComplete?"Rate hypothesis ready":"Needs input"):"Not modeled";
   renewalAction.append(renewalStatus,editAssumptionsButton("renewal","Customer renewals"));
-  renewalRow.append(renewalBadge,renewalDescription,renewalAction);levers.append(renewalRow);
+  renewalRow.append(renewalBadge,renewalDescription,renewalAction);if(modelMode!=="quick")levers.append(renewalRow);
   const presentDrivers=$("present-driver-summary");presentDrivers.replaceChildren();
   for(const [name,part] of Object.entries(result.parts)){
     if(part.status==="excluded")continue;
@@ -527,7 +540,7 @@ function render(){
     overlap.append(title,amount);presentDrivers.append(overlap);
   }
   const bars=$("scenario-bars");bars.replaceChildren();
-  const variants=Object.entries(scenarios).map(([key,s])=>({key,label:s.label,result:calculate(inputs,s,active)}));
+  const variants=Object.entries(scenarios).map(([key,s])=>({key,label:s.label,result:modelResult(s)}));
   const max=Math.max(result.cost??0,...variants.map(x=>x.result.benefit??0),1);
   const comparison=$("scenario-table");comparison.replaceChildren();
   for(const entry of variants){
@@ -590,7 +603,7 @@ function render(){
   put("pitch-text",result.complete
     ? "For "+client+", the "+scenario.label.toLowerCase()+" scenario models "+MONEY(result.benefit)+" of financial value over "+inputs.programMonths+" months, against a "+MONEY(result.cost)+" "+(result.costMode==="fees"?"program-fee-only":"expanded user-declared")+" investment. That implies "+MONEY(result.net)+" in net modeled value and "+(result.roi===null?"an undefined ROI because cost is zero":PERCENT(result.roi)+" ROI")+". These are discussion assumptions, not historical performance."
     : "Enter the missing financial baselines and assumptions to build a complete, customer-specific ROI comparison. No total ROI is presented while an included driver remains unverified.");
-  const outlook=calculateConservativeOutlook(inputs,scenarios.conservative,active);
+  const outlook=modelOutlook();
   const outlookMoney=v=>v===null?"Needs input":MONEY(v);
   const outlookRoi=row=>!row.complete?"Needs input":row.roi===null?"N/A (zero investment)":PERCENT(row.roi);
   put("outlook-reference",outlookMoney(outlook.reference));
@@ -605,7 +618,7 @@ function render(){
   put("outlook-status",outlook.cumulative.complete?"Both years modeled using separately entered assumptions.":"Incomplete outlook: "+outlook.problems.map(p=>(inputSpecs[p.field]?.[0]||p.field)+": "+p.message).join("; "));
   put("brief-decision",!result.complete?"Confirm missing operating assumptions and investment before evaluating the business case.":!proof.declarationsComplete?"Review illustrative or unconfirmed inputs before making an investment decision.":"Review the proposed investment, assumptions and unresolved overlap with the customer. A decision remains with the customer.");
   put("pitch-caveat","Use customer-confirmed baselines. "+proof.illustrative.length+" inputs illustrative and "+proof.unconfirmed.length+
-    " unconfirmed. Evidence classifications are user-declared, never independently verified. Training outcomes depend on adoption and external conditions. Deduction for overlapping win-rate and major-account value: "+scenario.overlapPct+"%. Evidence notes: "+(inputs.notes||"Not provided."));
+    " unconfirmed. Evidence classifications are user-declared, never independently verified. Training outcomes depend on adoption and external conditions. "+(modelMode==="quick"?"No cross-driver overlap deduction: only win-rate contribution is included.":"Deduction for overlapping win-rate and major-account value: "+scenario.overlapPct+"%.")+" Evidence notes: "+(inputs.notes||"Not provided."));
 }
 
 function closeCSVDialog(){
@@ -668,8 +681,8 @@ function drawCSVMapping(){
 }
 
 function snapshot(){
-  const result=calculate(inputs,scenarios[selected],active);
-  return {schema:"sandler-roi/3",savedAt:new Date().toISOString(),selected,inputs,scenarios,active,evidence,intake:intakeRecord,calculated:result,outlook:calculateConservativeOutlook(inputs,scenarios.conservative,active)};
+  const result=modelResult(scenarios[selected]);
+  return {schema:"sandler-roi/3",savedAt:new Date().toISOString(),selected,modelMode,inputs,scenarios,active,evidence,intake:intakeRecord,calculated:result,outlook:modelOutlook()};
 }
 function download(filename,content,type){
   const blob=new Blob([content],{type}),url=URL.createObjectURL(blob);
@@ -683,18 +696,31 @@ function csvCell(value){
   const safe=typeof value==="string"&&/^[\s\u0000-\u001f]*[=+\-@]/.test(raw)?"'"+raw:raw;
   return '"'+safe.replace(/"/g,'""')+'"';
 }
+$("model-mode").addEventListener("change",event=>{
+  modelMode=event.target.value==="quick"?"quick":"comprehensive";
+  renderFields();renderAssumptions();render();
+});
+$("quick-start").addEventListener("click",()=>{
+  if(!window.confirm("Start a blank customer case? Save current work first. All current customer inputs and scenarios will be replaced."))return;
+  inputs=Object.fromEntries(Object.keys(DEFAULT_INPUTS).map(key=>[key,""]));
+  inputs.costMode="fees";evidence=defaultEvidence(inputs);intakeRecord=null;
+  scenarios=clone(SCENARIOS);
+  for(const scenario of Object.values(scenarios)){scenario.winPoints="";scenario.winCapturePct="";}
+  active=clone(DEFAULT_ACTIVE);selected="expected";modelMode="quick";presentationSeen=false;priorStep="compare";
+  renderFields();renderAssumptions();setDiscoverPanel("engagement");setStep("discover");
+});
 $("evidence-notes").addEventListener("input",event=>{inputs.notes=event.target.value;render();});
 document.querySelectorAll("[data-scenario]").forEach(button=>button.addEventListener("click",()=>{
   selected=button.dataset.scenario;renderAssumptions();render();
 }));
 $("export-json").addEventListener("click",()=>download("sandler-roi-"+safeSlug(inputs.prospect)+".json",JSON.stringify(snapshot(),null,2),"application/json"));
 $("export-csv").addEventListener("click",()=>{
-  const r=calculate(inputs,scenarios[selected],active);
-  const rows=[["Metric","Value"],["Customer",inputs.prospect],["Representative",inputs.consultant],["Scenario",selected],["Complete",r.complete],["Cost scope",r.costMode],["Program fee cost",r.costBreakdown.feeCost],["Additional modeled costs",r.costBreakdown.additionalCost],["Program cost",r.cost],["Benefit",r.benefit],["Net benefit",r.net],["ROI percent",r.roi],["Simple payback months",r.simplePaybackMonths],["Break-even price points",r.breakEvenPricePoints],["Source notes",inputs.notes]];
+  const r=modelResult(scenarios[selected]);
+  const rows=[["Metric","Value"],["Customer",inputs.prospect],["Representative",inputs.consultant],["Scenario",selected],["Model mode",modelMode],["Effective overlap deduction percent",effective(scenarios[selected]).scenario.overlapPct],["Complete",r.complete],["Cost scope",r.costMode],["Program fee cost",r.costBreakdown.feeCost],["Additional modeled costs",r.costBreakdown.additionalCost],["Program cost",r.cost],["Benefit",r.benefit],["Net benefit",r.net],["ROI percent",r.roi],["Simple payback months",r.simplePaybackMonths],["Break-even price points",r.breakEvenPricePoints],["Source notes",inputs.notes]];
   for(const [name,part] of Object.entries(r.parts))rows.push([name+" value",part.value], [name+" status",part.status]);
   rows.push(["Renewal included in ROI",false],["Renewal modeled rate percent",r.renewal.possibleRate],["Incremental retained revenue",r.renewal.retainedRevenue],["Renewal contribution (separate)",r.renewal.contribution]);
   rows.push(["Proposal sensitivity included in ROI",false],["Proposal sensitivity baseline revenue",r.proposal.baselineRevenue],["Proposal sensitivity modeled revenue",r.proposal.targetRevenue],["Proposal sensitivity revenue change",r.proposal.revenueDelta],["Proposal sensitivity contribution change",r.proposal.contributionDelta]);
-  const outlook=calculateConservativeOutlook(inputs,scenarios.conservative,active);
+  const outlook=modelOutlook();
   rows.push(["Conservative annual reference contribution",outlook.reference],["Outlook included in selected ROI",false]);
   for(const [name,row] of [["Year one",outlook.yearOne],["Year two",outlook.yearTwo],["Cumulative two-year",outlook.cumulative]])
     for(const [key,value] of Object.entries(row))rows.push([name+" "+key,value]);
@@ -747,7 +773,7 @@ $("present").addEventListener("click",()=>setStep(currentStep==="present"?priorS
 $("print").addEventListener("click",()=>{setStep("present");window.print();});
 $("reset").addEventListener("click",()=>{
   if(!window.confirm("Replace all current inputs and assumptions with the illustrative example?"))return;
-  inputs=clone(DEFAULT_INPUTS);evidence=defaultEvidence(inputs);intakeRecord=null;scenarios=clone(SCENARIOS);active=clone(DEFAULT_ACTIVE);selected="expected";
+  inputs=clone(DEFAULT_INPUTS);evidence=defaultEvidence(inputs);intakeRecord=null;scenarios=clone(SCENARIOS);active=clone(DEFAULT_ACTIVE);selected="expected";modelMode="comprehensive";
   presentationSeen=false;
   priorStep="compare";
   renderFields();
@@ -770,7 +796,7 @@ $("csv-apply").addEventListener("click",()=>{
   inputs=imported.inputs;
   intakeRecord=null;
   evidence=normalizeEvidence(imported.evidence,inputs);
-  scenarios=clone(SCENARIOS);active=clone(DEFAULT_ACTIVE);selected="expected";
+  scenarios=clone(SCENARIOS);active=clone(DEFAULT_ACTIVE);selected="expected";modelMode="comprehensive";
   closeCSVDialog();
   pendingCSV=null;csvMapping={};
   renderFields();renderAssumptions();setDiscoverPanel("engagement");setStep("discover");
@@ -812,7 +838,7 @@ function loadSavedCustomer(data){
   const cleanSelected=Object.prototype.hasOwnProperty.call(SCENARIOS,data.selected)?data.selected:"expected";
   const restoredIntake=data.schema==="sandler-roi/3"&&data.intake?validateIntake(data.intake):null;
   inputs=cleanInputs;scenarios=cleanScenarios;evidence=cleanEvidence;intakeRecord=restoredIntake;
-  active=cleanActive;selected=cleanSelected;
+  active=cleanActive;selected=cleanSelected;modelMode=data.schema==="sandler-roi/3"&&data.modelMode==="quick"?"quick":"comprehensive";
   // Start at the customer's baseline, not a previous customer's financial reveal.
   presentationSeen=false;priorStep="compare";
   renderFields();renderAssumptions();setDiscoverPanel("engagement");setStep("discover");
@@ -887,7 +913,7 @@ $("intake-apply").addEventListener("click",()=>{
   const plan=buildWorkbenchFromIntake(pendingIntake);
   inputs=plan.inputs;evidence=normalizeEvidence(plan.evidence,inputs);
   intakeRecord=plan.intake;
-  scenarios=clone(SCENARIOS);active=clone(DEFAULT_ACTIVE);selected="expected";
+  scenarios=clone(SCENARIOS);active=clone(DEFAULT_ACTIVE);selected="expected";modelMode="comprehensive";
   presentationSeen=false;priorStep="compare";pendingIntake=null;
   renderFields();renderAssumptions();setDiscoverPanel("engagement");setStep("discover");
   closeIntakeDialog();

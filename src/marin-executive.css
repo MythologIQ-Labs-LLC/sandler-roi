@@ -86,3 +86,13 @@
 .executive-brief>h3{margin-top:18px}.executive-brief p{overflow-wrap:anywhere}
 @media(max-width:550px){.brief-context{grid-template-columns:1fr}.outlook-table th,.outlook-table td{padding:6px 4px;font-size:10px;overflow-wrap:anywhere}}
 @media print{.outlook-editor{display:none!important}.outlook-table-wrap{overflow:visible}.outlook-table{font-size:9pt}.brief-context>div{padding:7px}.brief-context{gap:6px}.executive-brief h3{font-size:11pt}.outlook-table tr{break-inside:avoid}}
+
+/* Quick case uses the same customer state and report; hide irrelevant editing groups. */
+.stage-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.stage-actions label{font-size:11px;color:#52676e;font-weight:600}
+.stage-actions select{border:1px solid #bccbc8;border-radius:5px;background:#fff;color:#17343f;padding:7px 8px;font-size:12px;max-width:100%}
+body[data-model-mode="quick"] .comprehensive-only,body[data-model-mode="quick"] #levers{display:none!important}
+#baseline-fields details[hidden],#assumptions fieldset[hidden],#quick-start[hidden]{display:none!important}
+#quick-start{margin:0 0 12px}
+@media(max-width:720px){.stage-actions{justify-content:flex-start;flex:1 1 100%}.stage-actions label{flex:0 0 auto}.stage-actions select{flex:1 1 auto}}
+@media print{.stage-actions{display:none!important}}
