@@ -4,7 +4,7 @@ import {page,loginForm,redirect,credentials} from "../lib/pilot-http.mjs";
 export const config={path:"/login",rateLimit:{action:"rate_limit",aggregateBy:["ip"],windowSize:60,windowLimit:8}};
 export async function login(request,get){
  const settings=pilotConfig(get),origin=new URL(request.url).origin;
- if(!settings)return page({title:"Sign in",copy:"Advisor access is being set up. Please check with your advisor.",status:503});
+ if(!settings)return page({title:"Advisor sign in",copy:"Advisor access is not configured yet. Ask the site administrator to check the password secret.",form:loginForm,status:503});
  if(request.method==="GET"||request.method==="HEAD"){
    if(await validSession(settings,origin,request.headers.get("cookie")))return redirect("/tools/");
    return page({title:"Welcome back.",copy:"Sign in to your private workspace.",form:loginForm});

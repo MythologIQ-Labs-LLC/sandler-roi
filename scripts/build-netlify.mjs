@@ -11,9 +11,12 @@ console.log("Netlify static publish payload:",assets.length,"allowlisted files."
 // The public Pages example remains local-only. Netlify's distribution uses the server gate.
 async function patch(asset,changes){const dest=join(output,asset);let html=await readFile(dest,"utf8");for(const [from,to] of changes){if(html.split(from).length!==2)throw Error("Missing or repeated Netlify entry marker: "+asset+" "+from);html=html.replace(from,to);}await writeFile(dest,html);}
 await patch("index.html",[
- ['href="./tools/" id="enter-workspace">Enter workspace','href="/survey/" id="enter-workspace">Start discovery survey'],
- ['href="./workbench.html?start=manual"','href="/login"'],
- ['Start a business case <svg','Advisor sign in <svg'],
+ ["form-action 'none'","form-action 'self'"],
+ ['<link rel="stylesheet" href="./src/marin-executive.css">','<link rel="stylesheet" href="./src/marin-executive.css"><link rel="stylesheet" href="./src/pilot-login.css">'],
+ ['<div class="access-label">Client workspace</div>','<div class="access-label">Private advisor workspace</div>'],
+ ['<p>Start a discovery conversation or go straight to financial modeling with your advisory team.</p>','<p>Sign in to prepare and review customer business cases.</p><form class="arrival-login" method="post" action="/login" aria-label="Advisor sign in"><label for="advisor-username">Username</label><input id="advisor-username" name="username" autocomplete="username" required maxlength="100"><label for="advisor-password">Password</label><input id="advisor-password" name="password" type="password" autocomplete="current-password" required maxlength="256"><button class="primary" type="submit">Advisor sign in <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></form><div class="arrival-discovery"><strong>Here for a discovery survey?</strong><p>No login needed.</p></div>'],
+ ['class="primary" href="./tools/" id="enter-workspace">Enter workspace','class="secondary" href="/survey/" id="enter-workspace">Start discovery survey'],
+ ['<a class="secondary" href="./workbench.html?start=manual"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg>Start a business case <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>',''],
  ['For the restricted Netlify pilot, sign-in is handled by the hosting service before this page opens. No credentials are collected here. The public demonstration is not a protected client portal. Customer data is processed in the browser; exported files require approved storage.','Discovery is open to visitors. The financial workspace requires advisor sign-in. Your survey and business case data stay in your browser unless you choose to export a file.']
 ]);
 await patch("tools/index.html",[['Return to advisory access</a>','Return to advisory access</a> · <a href="/logout">Sign out</a>'],['<div class="choices">','<div class="choices">']]);
