@@ -553,11 +553,20 @@ try{
   await command('Page.navigate',{url:'http://127.0.0.1:4174/'});
   await until(()=>evaluate('!!document.getElementById("enter-workspace")&&document.readyState==="complete"'),'Marin arrival loaded');
   assert.equal(await evaluate('document.querySelectorAll("form,input").length'),0);
+  assert.equal(await evaluate('document.querySelector(".access-details").open'),false,'Data disclosure starts collapsed');
+  assert.equal(await evaluate('document.querySelectorAll("#enter-workspace").length'),1,'Single primary arrival action');
+  await evaluate('document.querySelector(".access-details summary").click()');
+  assert.equal(await evaluate('document.querySelector(".access-details").open'),true,'Data handling disclosure opens');
+  await evaluate('document.querySelector(".access-details summary").click()');
   assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+2'),'arrival horizontal overflow');
   const shot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
   await writeFile(join(output,'marin-arrival-'+width+'.png'),Buffer.from(shot.data,'base64'));
   await evaluate('document.getElementById("enter-workspace").click()');
   await until(()=>evaluate('document.querySelectorAll(".tool").length===2'),'arrival workspace link');
+  assert.equal(await evaluate('document.querySelectorAll(".tool.featured").length'),1,'Exactly one primary tool');
+  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+2'),'workspace horizontal overflow');
+  const workspaceShot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  await writeFile(join(output,'marin-workspace-'+width+'.png'),Buffer.from(workspaceShot.data,'base64'));
  }
  await command('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
  // Toolkit selector is its own static entry point.
