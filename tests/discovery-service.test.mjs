@@ -4,7 +4,7 @@ import {submit,inbox} from "../netlify/lib/discovery-service.mjs";
 import {pilotConfig,issueSession,COOKIE,publicRequest} from "../netlify/lib/pilot-session.mjs";
 import {emptyIntake} from "../src/intake-contract.mjs";
 const origin="https://preview.example.test",id="a9f0d612-5895-4c1d-aea3-d245cbeb45c1";
-const env={MARIN_DISCOVERY_MODE:"preview",MARIN_DISCOVERY_ORIGIN:origin,MARIN_ADMIN_USERNAME:"test",MARIN_ADMIN_PASSWORD_HASH:"scrypt$"+"a".repeat(32)+"$"+"b".repeat(64),MARIN_SESSION_SECRET:"c".repeat(64)};
+const env={MARIN_DISCOVERY_MODE:"preview",MARIN_DISCOVERY_ORIGIN:origin,MARIN_ADMIN_PASSWORD:"synthetic-discovery-password"};
 const get=k=>env[k],token=await issueSession(pilotConfig(get),origin),cookie=COOKIE+"="+token;
 const create=()=>{const data=new Map();return {data,async setJSON(k,v){if(data.has(k))return {modified:false};data.set(k,structuredClone(v));return {modified:true};},async get(k){return data.get(k)??null;},async delete(k){data.delete(k);},async *list(){yield {blobs:[...data.keys()].map(key=>({key}))};}};};
 const sample=()=>{const intake=emptyIntake();intake.responses.customerName={...intake.responses.customerName,status:"provided",value:"Example company"};return {id,contactName:"Example Person",contactEmail:"person@example.com",consent:true,consentVersion:"discovery-pilot/1",synthetic:true,intake};};

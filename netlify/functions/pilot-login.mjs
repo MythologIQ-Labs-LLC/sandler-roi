@@ -12,9 +12,9 @@ export async function login(request,get){
  if(request.method!=="POST")return new Response(null,{status:405,headers:{...privateHeaders,Allow:"GET, HEAD, POST"}});
  if(!sameOrigin(request))return page({title:"Sign in",copy:"This request could not be verified. Please try again.",status:403});
  try{
-   const {username,password}=await credentials(request);
-   if(await verifyCredentials(settings,username,password))return redirect("/tools/",sessionCookie(await issueSession(settings,origin)));
-   return page({title:"Welcome back.",copy:"Your login name or password was not correct. Please try again.",form:loginForm,status:401});
+   const {password}=await credentials(request);
+   if(await verifyCredentials(settings,password))return redirect("/tools/",sessionCookie(await issueSession(settings,origin)));
+   return page({title:"Welcome back.",copy:"Your password was not correct. Please try again.",form:loginForm,status:401});
  }catch{return page({title:"Sign in",copy:"We could not complete your sign-in. Please try again.",form:loginForm,status:400});}
 }
 export default request=>login(request,name=>Netlify.env.get(name));

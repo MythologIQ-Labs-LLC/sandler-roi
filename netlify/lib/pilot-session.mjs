@@ -3,20 +3,21 @@ const enc=new TextEncoder();
 export const COOKIE="__Host-marin-session";
 export const SESSION_SECONDS=7200;
 export function pilotConfig(get){
- const username=get("MARIN_ADMIN_USERNAME"),hash=get("MARIN_ADMIN_PASSWORD_HASH"),secret=get("MARIN_SESSION_SECRET");
- if(typeof username!=="string"||username.length<1||username.length>100||typeof hash!=="string"||!/^scrypt\$[0-9a-f]{32}\$[0-9a-f]{64}$/.test(hash)||typeof secret!=="string"||! /^[0-9a-f]{64}$/.test(secret))return null;
- return {username,hash,secret};
+ const password=get("MARIN_ADMIN_PASSWORD");
+ if(typeof password!=="string"||enc.encode(password).length<20||enc.encode(password).length>256)return null;
+ return {password};
 }
 const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
 const unhex=s=>Uint8Array.from(s.match(/../g)||[],v=>parseInt(v,16));
 async function key(config){
- return crypto.subtle.importKey("raw",unhex(config.secret),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);
+ const material=await crypto.subtle.importKey("raw",enc.encode(config.password),"HKDF",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:enc.encode("marin-vip-pilot"),info:enc.encode("session-signing/v2")},material,{name:"HMAC",hash:"SHA-256",length:256},false,["sign","verify"]);
 }
-function message(config,origin,token){return enc.encode(JSON.stringify([origin,config.username,config.hash,token]));}
+function message(config,origin,token){return enc.encode(JSON.stringify(["marin-pilot/v2",origin,token]));}
 export async function issueSession(config,origin,now=Date.now()){
  if(!config)throw Error("Configuration unavailable");
  const iat=Math.floor(now/1000),nonce=hex(crypto.getRandomValues(new Uint8Array(16)));
- const body=["v1",iat,iat+SESSION_SECONDS,nonce].join(".");
+ const body=["v2",iat,iat+SESSION_SECONDS,nonce].join(".");
  return body+"."+hex(new Uint8Array(await crypto.subtle.sign("HMAC",await key(config),message(config,origin,body))));
 }
 export async function validSession(config,origin,cookieHeader,now=Date.now()){
@@ -24,7 +25,7 @@ export async function validSession(config,origin,cookieHeader,now=Date.now()){
  const cookies=cookieHeader.split(";").map(s=>s.trim()).filter(s=>s.startsWith(COOKIE+"="));
  if(cookies.length!==1)return false;
  const token=cookies[0].slice(COOKIE.length+1);
- if(!/^v1\.\d{1,12}\.\d{1,12}\.[0-9a-f]{32}\.[0-9a-f]{64}$/.test(token))return false;
+ if(!/^v2\.\d{1,12}\.\d{1,12}\.[0-9a-f]{32}\.[0-9a-f]{64}$/.test(token))return false;
  const [version,issued,expires,nonce,sig]=token.split(".");
  const at=Math.floor(now/1000),iat=Number(issued),exp=Number(expires);
  if(iat>at||exp<=at||exp-iat!==SESSION_SECONDS)return false;
