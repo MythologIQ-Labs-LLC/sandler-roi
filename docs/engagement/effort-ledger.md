@@ -28,3 +28,7 @@ The GitHub history validates **what changed and the order it changed**, not labo
 6. Run `npm run effort` and `npm test` after changes to this ledger. Summarize the new cumulative estimated total in the PR description.
 
 **Counting rule:** This tracks human-directed, AI-assisted build/refinement attention, including active architecture review, validation review and user-experience iteration. It does **not** calculate conventional replacement-labor value, tokens, autonomous agent runtime, paid API consumption, or contractually invoiceable hours. Those are separate measures.
+
+## December 14 reconciliation checkpoint
+
+The existing 13 entries total 4.70 provisional hours. Subsequent work is recorded in the `unmeasured` register with evidence links, not silently excluded or assigned invented durations. These items are not zero-hour tasks; they are pending duration reconciliation. Separate portal-infrastructure effort from financial-model and experience refinement when reconciling privately. Keep public records free of commercial arrangements. Record active work at the end of each meaningful phase using a measured duration where available. Convert an unmeasured entry into a dated estimate or confirmed entry only after reconciliation, removing the matching pending item in the same change. Never count the same phase twice. The report includes the pending count and descriptions.

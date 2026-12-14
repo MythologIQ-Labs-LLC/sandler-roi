@@ -6,6 +6,8 @@ on:
       - 'workbench.html'
       - 'tools/**'
       - 'netlify.toml'
+      - 'netlify/**'
+      - 'docs/engagement/effort-ledger.json'
       - 'src/**'
       - 'survey/**'
       - 'tests/**'

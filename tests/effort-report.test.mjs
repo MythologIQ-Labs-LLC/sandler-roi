@@ -32,3 +32,12 @@ test("effort CLI produces a portable machine-readable report",()=>{
   assert.equal(output.totalTrackedHours,summarizeEffort(source).totalTrackedHours);
   assert.equal(output.invoiceableHours,null);
 });
+
+test("unmeasured work is visible but never counted as zero or invented hours",()=>{
+ const result=summarizeEffort(source);
+ assert.equal(result.unmeasuredCount,source.unmeasured.length);
+ assert.equal(result.unmeasuredWork.length,source.unmeasured.length);
+ assert.equal(result.totalTrackedHours,summarizeEffort({...source,unmeasured:[]}).totalTrackedHours);
+ assert.throws(()=>summarizeEffort({...source,unmeasured:[{...source.unmeasured[0],hours:0}]}),/unmeasured/);
+ assert.throws(()=>summarizeEffort({...source,unmeasured:[{...source.unmeasured[0],id:source.entries[0].id}]}),/duplicate/);
+});

@@ -11,4 +11,7 @@
     X-Robots-Tag = "noindex, nofollow"
     Permissions-Policy = "camera=(), geolocation=(), microphone=(self)"
 
-# Authentication remains at the Netlify project visitor gate.
+# The pilot edge gate denies private routes unless a valid server-signed session is present.
+# Retain the project visitor gate until hosted acceptance and old-deploy isolation pass.
+[functions]
+  node_bundler = "esbuild"
