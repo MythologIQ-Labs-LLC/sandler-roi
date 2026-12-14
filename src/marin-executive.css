@@ -96,3 +96,16 @@ body[data-model-mode="quick"] .comprehensive-only,body[data-model-mode="quick"] 
 #quick-start{margin:0 0 12px}
 @media(max-width:720px){.stage-actions{justify-content:flex-start;flex:1 1 100%}.stage-actions label{flex:0 0 auto}.stage-actions select{flex:1 1 auto}}
 @media print{.stage-actions{display:none!important}}
+
+/* Keep the desktop baseline summary within the meeting viewport as context grows.
+   Three compact columns replace the extra row introduced by quota attainment.
+   Do not clip content or suppress scrolling at narrow widths/large text zoom. */
+@media screen and (min-width:1350px){
+ body[data-stage="discover"] .baseline-stage{padding:18px}
+ body[data-stage="discover"] .baseline-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+ body[data-stage="discover"] .baseline-point{padding:10px;gap:4px;min-width:0;overflow-wrap:anywhere}
+ body[data-stage="discover"] .baseline-point strong{font-size:18px;line-height:1.2}
+ body[data-stage="discover"] .baseline-point .baseline-source{margin-top:2px}
+ body[data-stage="discover"] .baseline-point .edit-baseline{margin-top:4px;min-height:28px;max-width:100%}
+ body[data-stage="discover"] .baseline-investment{padding:10px 0}
+}

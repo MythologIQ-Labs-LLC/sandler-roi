@@ -58,3 +58,7 @@ ROI-07: implemented reversible Quick/Comprehensive selector with shared customer
 ## Implementation checkpoint: Q09–11, Q20, Q12/14–17
 
 Reopened John's completed questionnaire directly. ROI-09: fixed 10/30/60/85% aggregate weighted snapshot implemented; stage 30 name remains explicitly provisional. ROI-04: editable quota attainment context implemented, no additive financial mapping. ROI-08: conservative-estimate status with rationale requirement implemented; benchmark sourcing remains open. No deal-level records, fabricated customer values or assumed Salesforce benchmarks. Focused engine tests only; native and browser qualification outstanding.
+
+## Protected Netlify preview qualification
+
+Draft PR #20 created for the consolidated candidate. Netlify preview deploy `6b205bb7c45145e0c5030e0c` ready at `da6d5826`; production unchanged and project-level team SSO configured for all deploys. Native Actions run 49394013751: 148/148 tests passed, static preflight and 22-file Netlify build passed. Chromium rejected wide desktop Discover height 1065px at 900px viewport (quota context expanded baseline grid); local smoke step not reached. Remediation uses compact three-column baseline grid on wide desktop, without clipping or changing acceptance thresholds. Requalification required. Preview readiness is not customer release acceptance.
