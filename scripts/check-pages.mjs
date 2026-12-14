@@ -33,3 +33,18 @@ assert.match(entry,/href="\.\/tools\/"/);assert.match(entry,/href="\.\/workbench
 assert.doesNotMatch(entry,/<(?:form|input|script)\b/i,"Arrival is not a credential collector");
 assert.doesNotMatch(html,/go\.nextlevel\.sandler\.com|<img[^>]+alt="Sandler"/i,"Remove remote legacy branding");
 console.log("GitHub Pages static preflight: PASS (assets, relative imports, CSP, no-Jekyll)");
+
+// The static welcome exhibit must remain an accurate snapshot of the default sample.
+const {DEFAULT_INPUTS,SCENARIOS,calculate}=await import("../src/roi.mjs");
+const entryCss=await readFile(join(root,"src/marin-entry.css"),"utf8");
+const sample=Object.entries(SCENARIOS).map(([key,scenario])=>[key,calculate(DEFAULT_INPUTS,scenario)]);
+const max=Math.max(...sample.map(([,r])=>r.benefit),sample[0][1].cost);
+const expected=[...sample.map(([key,r])=>[key,r.benefit]),["investment",sample[0][1].cost]];
+for(const [key,value] of expected){
+ const row=entry.split('<i class="'+key+'"></i>')[1]?.split("</div>")[1]??"";
+ assert.ok(row.includes('<strong>'+new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(value)+'</strong>'),"Illustrative landing amount drift: "+key);
+ const width=Number(entryCss.split(".exhibit-track ."+key+"{width:")[1]?.split("%")[0]);
+ assert.ok(Number.isFinite(width)&&Math.abs(width-value/max*100)<.01,"Illustrative landing bar drift: "+key);
+}
+assert.match(entry,/Illustrative only/);assert.match(entry,/All figures are modeled, not achieved/);
+console.log("Marin welcome exhibit: default scenario amounts and proportional bars verified");

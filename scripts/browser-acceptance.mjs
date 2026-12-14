@@ -555,8 +555,10 @@ try{
   assert.equal(await evaluate('document.querySelectorAll("form,input").length'),0);
   assert.equal(await evaluate('document.querySelector(".access-details").open'),false,'Data disclosure starts collapsed');
   assert.equal(await evaluate('document.querySelectorAll("#enter-workspace").length'),1,'Single primary arrival action');
-  assert.equal(await evaluate('document.querySelectorAll(".reserve-art[aria-hidden=true]").length'),1,'Local architectural artwork');
-  assert.equal(await evaluate('document.querySelectorAll(".reserve-art a,.reserve-art script,.reserve-art foreignObject").length'),0,'Decorative SVG must be inert');
+  assert.equal(await evaluate('document.querySelectorAll(".reserve-art[role=img][aria-label]").length'),1,'Accessible illustrative financial exhibit');
+  assert.equal(await evaluate('document.querySelectorAll(".exhibit-row").length'),4,'Three sample scenarios and investment');
+  assert.equal(await evaluate('document.querySelector(".example").textContent'),"Illustrative only");
+  assert.equal(await evaluate('document.querySelectorAll(".reserve-art a,.reserve-art script,.reserve-art foreignObject").length'),0,'Financial exhibit must be inert');
   await evaluate('document.querySelector(".access-details summary").click()');
   assert.equal(await evaluate('document.querySelector(".access-details").open'),true,'Data handling disclosure opens');
   await evaluate('document.querySelector(".access-details summary").click()');
