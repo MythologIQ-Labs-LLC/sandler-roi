@@ -7,7 +7,7 @@ export function inspectPilotConfig(get){
  const password=get("MARIN_ADMIN_PASSWORD");
  if(typeof password!=="string"||password.length===0)return {state:"missing",settings:null};
  const bytes=enc.encode(password).length;
- if(bytes<20||bytes>256)return {state:"length",settings:null};
+ if(bytes>256)return {state:"length",settings:null};
  return {state:"ready",settings:{password}};
 }
 export function pilotConfig(get){return inspectPilotConfig(get).settings;}

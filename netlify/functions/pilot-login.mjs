@@ -5,7 +5,7 @@ export const config={path:"/login",rateLimit:{action:"rate_limit",aggregateBy:["
 export async function login(request,get){
  const {state,settings}=inspectPilotConfig(get),origin=new URL(request.url).origin;
  if(!settings){
-   const message=state==="length"?"Advisor access is not configured: the saved password must contain 20 to 256 UTF-8 bytes.":"Advisor access is not configured: the password secret is unavailable to this deployment.";
+   const message=state==="length"?"Advisor access is not configured: the saved password exceeds the 256-byte limit.":"Advisor access is not configured: the password secret is unavailable to this deployment.";
    return page({title:"Advisor sign in",copy:message,form:loginForm,status:503});
  }
  if(request.method==="GET"||request.method==="HEAD"){
