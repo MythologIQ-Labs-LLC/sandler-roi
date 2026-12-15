@@ -29,3 +29,7 @@ Owner requests Phase 1 live first, without Supabase or Resend. Production UI mus
 ### Visible sign-in requirement
 
 Phase 1 Netlify welcome document now contains the advisor username/password form directly, posting to the server login route; the customer survey is a distinct secondary action. No credential fields are present on the public static demo. Missing or invalid password configuration still refuses access; the dedicated login page renders the form and an explicit configuration message rather than an unexplained missing form. Netlify team SSO remains an independent hosting restriction, not the advisor login.
+
+### December 15 hosted login configuration repair
+
+Observed three actual preview login POST responses with HTTP 503, before password verification. Netlify metadata confirms the secret is configured for Functions and deploy previews, and the current deploy was created after the variable update. Its actual value is masked, so neither length nor runtime availability can be established from the control plane. Use the documented Node serverless process.env accessor; Edge retains Netlify.env.get. Both now distinguish absent configuration from a secret outside the 20–256 UTF-8-byte requirement, without logging or echoing the value or actual length. No new environment variable, password rotation, weaker minimum, or access bypass. Hosted retest is required to determine whether runtime configuration is corrected.

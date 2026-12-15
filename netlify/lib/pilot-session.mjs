@@ -2,11 +2,15 @@
 const enc=new TextEncoder();
 export const COOKIE="__Host-marin-session";
 export const SESSION_SECONDS=7200;
-export function pilotConfig(get){
+// Non-sensitive configuration state only. Never expose or log the secret or its length.
+export function inspectPilotConfig(get){
  const password=get("MARIN_ADMIN_PASSWORD");
- if(typeof password!=="string"||enc.encode(password).length<20||enc.encode(password).length>256)return null;
- return {password};
+ if(typeof password!=="string"||password.length===0)return {state:"missing",settings:null};
+ const bytes=enc.encode(password).length;
+ if(bytes<20||bytes>256)return {state:"length",settings:null};
+ return {state:"ready",settings:{password}};
 }
+export function pilotConfig(get){return inspectPilotConfig(get).settings;}
 const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
 const unhex=s=>Uint8Array.from(s.match(/../g)||[],v=>parseInt(v,16));
 async function key(config){

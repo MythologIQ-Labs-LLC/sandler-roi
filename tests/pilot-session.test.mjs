@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {pilotConfig,issueSession,validSession,sessionCookie,clearSessionCookie,publicRequest,COOKIE,SESSION_SECONDS} from "../netlify/lib/pilot-session.mjs";
+import {inspectPilotConfig,pilotConfig,issueSession,validSession,sessionCookie,clearSessionCookie,publicRequest,COOKIE,SESSION_SECONDS} from "../netlify/lib/pilot-session.mjs";
 import {verifyCredentials} from "../netlify/lib/pilot-password.mjs";
 import {login} from "../netlify/functions/pilot-login.mjs";
 import {logout} from "../netlify/functions/pilot-logout.mjs";
@@ -22,3 +22,5 @@ test("fixed advisor-preview username required",async()=>{assert.equal(verifyCred
 test("credential comparison is exact, including trailing NUL and Unicode",()=>{assert.equal(verifyCredentials(settings,"advisor-preview",password+"\u0000"),false);assert.equal(verifyCredentials(settings,"advisor-preview",password.slice(0,-1)),false);assert.equal(verifyCredentials(settings,"advisor-preview","x".repeat(257)),false);const unicode={password:"synthetic-credential-\u00e9"};assert.equal(verifyCredentials(unicode,"advisor-preview",unicode.password),true);assert.equal(verifyCredentials(unicode,"advisor-preview","synthetic-credential-e\u0301"),false);});
 
 test("unconfigured login displays the form but does not authenticate",async()=>{const response=await login(req("/login"),()=>undefined);assert.equal(response.status,503);assert.match(await response.text(),/name="username".*name="password"/s);assert.equal(response.headers.get("set-cookie"),null);});
+
+test("configuration failures distinguish absent and invalid-length secrets without revealing values",async()=>{for(const [value,state,phrase] of [[undefined,"missing","secret is unavailable"],["short","length","20 to 256 UTF-8 bytes"],["x".repeat(257),"length","20 to 256 UTF-8 bytes"]]){const get=()=>value;assert.deepEqual(inspectPilotConfig(get),{state,settings:null});const response=await login(req("/login"),get);assert.equal(response.status,503);const body=await response.text();assert.ok(body.includes(phrase));assert.equal(response.headers.get("set-cookie"),null);const denied=await gate(req("/tools/"),{next:()=>{throw Error("must not route");}},get);assert.equal(denied.status,503);assert.ok((await denied.text()).includes(phrase));}assert.equal(inspectPilotConfig(()=>password).state,"ready");});

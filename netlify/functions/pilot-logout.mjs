@@ -10,4 +10,4 @@ export async function logout(request,get){
  if(!sameOrigin(request))return new Response("Request not allowed",{status:403,headers:privateHeaders});
  return redirect("/",clearSessionCookie());
 }
-export default request=>logout(request,name=>Netlify.env.get(name));
+export default request=>logout(request,name=>process.env[name]);
