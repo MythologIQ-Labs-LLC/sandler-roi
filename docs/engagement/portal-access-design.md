@@ -37,3 +37,7 @@ Observed three actual preview login POST responses with HTTP 503, before passwor
 ### Stable welcome layout
 
 Owner reported the left hero and financial exhibit resizing when Access and data handling opened. Reserve a fixed disclosure slot at all breakpoints, with disclosure-only overflow when text zoom requires it. Test the actual generated Netlify arrival in Chromium at 1440, 1698, 1024 and 390 pixel widths, asserting unchanged hero, exhibit, login, survey, disclosure and footer geometry and document height after opening and closing. No credential submission on the local test server.
+
+### Viewport-first welcome (owner direction)
+
+Replace the fixed-height scrolling disclosure on the hosted welcome with a native popover in the top layer. Opening it cannot reflow the page. Desktop uses the proportional two-column exhibit/access layout with height-aware spacing; narrow screens use mutually exclusive accessible radio-tab views for advisor access and the example case. Preserve natural intrinsic overflow as an accessibility fallback for extreme zoom, tiny viewports and virtual keyboards rather than hiding inaccessible content. No service worker or offline cache is introduced (protected content must not be cached). Chromium tests now require no document scrolling at seven standard viewport sizes, unchanged geometry during disclosure open/close, an internally fitting disclosure, reachable compact example view and live resize without page reload. Existing local demonstration remains distinct.

@@ -560,26 +560,45 @@ try{
  });
  await new Promise((resolve,reject)=>{releaseServer.once('error',reject);releaseServer.listen(0,'127.0.0.1',resolve);});
  const releaseUrl='http://127.0.0.1:'+releaseServer.address().port+'/';
- const releaseGeometry=()=>evaluate('(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y+scrollY,r.width,r.height].map(x=>Math.round(x*100)/100)};return {hero:rect(".hero"),exhibit:rect(".exhibit"),login:rect(".arrival-login"),survey:rect("#enter-workspace"),details:rect(".access-details"),footer:rect(".site-footer"),height:document.documentElement.scrollHeight,width:document.documentElement.scrollWidth}})()');
- for(const [width,height] of [[1440,900],[1698,900],[1024,768],[390,844]]){
+ const releaseGeometry=()=>evaluate('(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y+scrollY,r.width,r.height].map(x=>Math.round(x*100)/100)};return {hero:rect(".hero"),exhibit:rect(".exhibit"),login:rect(".arrival-login"),survey:rect("#enter-workspace"),footer:rect(".site-footer"),height:document.documentElement.scrollHeight,width:document.documentElement.scrollWidth}})()');
+ for(const [width,height] of [[1440,900],[1698,900],[1280,720],[1024,768],[768,1024],[390,844],[360,640]]){
   await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
   await command('Page.navigate',{url:releaseUrl});
   await until(()=>evaluate('document.readyState==="complete"&&!!document.querySelector(".arrival-login")'),'Netlify release arrival loaded');
   assert.equal(await evaluate('document.querySelector(".arrival-login").getAttribute("action")'),'/login');
   const before=await releaseGeometry();
-  await evaluate('document.querySelector(".access-details summary").click()');
-  assert.equal(await evaluate('document.querySelector(".access-details").open'),true);
+  assert.ok(before.height<=height+2,'Release arrival requires page scrolling at '+width+'x'+height+': '+JSON.stringify(before));
+  assert.ok(before.width<=width+2,'Release arrival horizontal overflow at '+width);
+  await evaluate('document.querySelector(".data-toggle").click()');
+  assert.equal(await evaluate('document.querySelector("#access-data-panel").matches(":popover-open")'),true);
   await sleep(50);
-  const after=await releaseGeometry();
-  assert.deepEqual(after,before,'Access details must not resize or move the release hero, exhibit or surrounding controls at '+width);
-  assert.ok(after.width<=width+2,'Release arrival overflow at '+width);
-  assert.ok(await evaluate('document.querySelector(".access-details p").getBoundingClientRect().height>0'),'Expanded disclosure content is visible');
+  assert.deepEqual(await releaseGeometry(),before,'Data overlay must not move surrounding layout at '+width);
+  assert.ok(await evaluate('(()=>{const p=document.querySelector("#access-data-panel");const r=p.getBoundingClientRect();return p.scrollHeight<=p.clientHeight+1&&r.top>=0&&r.bottom<=innerHeight+1})()'),'Disclosure must fit without internal scrolling');
   const shot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
   await writeFile(join(output,'marin-release-disclosure-'+width+'.png'),Buffer.from(shot.data,'base64'));
-  await evaluate('document.querySelector(".access-details summary").click()');
-  await sleep(50);
-  assert.deepEqual(await releaseGeometry(),before,'Closing disclosure must preserve geometry at '+width);
+  await evaluate('document.querySelector("[popovertargetaction=hide]").click()');
+  assert.equal(await evaluate('document.querySelector("#access-data-panel").matches(":popover-open")'),false);
+  assert.deepEqual(await releaseGeometry(),before,'Closing disclosure must preserve geometry');
+  if(width<=900){
+   await evaluate('document.querySelector("label[for=arrival-example]").click()');
+   assert.equal(await evaluate('document.querySelector(".access").getClientRects().length'),0);
+   const example=await releaseGeometry();
+   assert.ok(example.hero[3]>0&&example.exhibit[3]>0,'Example view is reachable');
+   assert.ok(example.height<=height+2&&example.width<=width+2,'Example view must fit without scrolling at '+width);
+   await evaluate('document.querySelector("label[for=arrival-access]").click()');
+   assert.deepEqual(await releaseGeometry(),before,'Return to access preserves geometry');
+  }
  }
+ // Resize the same document without a reload, and verify reflow rather than clipping.
+ await command('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await sleep(50);
+ const resized=await releaseGeometry();
+ assert.ok(resized.hero[3]>0&&resized.exhibit[3]>0&&resized.login[3]>0&&resized.height<=902);
+ await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+ await sleep(50);
+ const compact=await releaseGeometry();
+ assert.equal(compact.hero[3],0);
+ assert.ok(compact.login[3]>0&&compact.height<=846);
   // Branded arrival and functional tool navigation; never a local credential form.
  for(const width of [1440,390]){
   await command('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width===390});
