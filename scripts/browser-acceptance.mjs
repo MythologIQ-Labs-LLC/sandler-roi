@@ -1,6 +1,9 @@
 import {spawn,spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
+import {login} from '../netlify/functions/pilot-login.mjs';
+import {logout} from '../netlify/functions/pilot-logout.mjs';
+import {gate} from '../netlify/edge-functions/pilot-gate.js';
 import {mkdir,mkdtemp,readFile,readdir,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve,dirname} from 'node:path';
@@ -552,11 +555,27 @@ try{
  const releaseBuild=spawnSync(process.execPath,['scripts/build-netlify.mjs'],{cwd:root,encoding:'utf8'});
  assert.equal(releaseBuild.status,0,releaseBuild.stderr);
  const releaseAssets=new Map([['/','index.html'],['/src/marin-entry.css','src/marin-entry.css'],['/src/marin-executive.css','src/marin-executive.css'],['/src/pilot-login.css','src/pilot-login.css']]);
+ // Exercise actual browser form navigation against the production handlers.
+ // Synthetic credential only; do not load hosting secrets into the test.
+ const browserPassword='synthetic-browser-pilot';
+ const browserEnv=name=>name==='MARIN_ADMIN_PASSWORD'?browserPassword:undefined;
+ const netlifyConfig=await readFile(join(root,'netlify.toml'),'utf8');
+ const staticReferrer=netlifyConfig.match(/Referrer-Policy = "([^"]+)"/)?.[1];
+ assert.equal(staticReferrer,'same-origin');
  releaseServer=createServer(async(req,res)=>{
-  const path=releaseAssets.get(req.url);
-  if(req.method!=='GET'||!path){res.writeHead(404);res.end();return;}
-  try{const data=await readFile(join(root,'dist',path));res.writeHead(200,{'Content-Type':path.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(data);}
-  catch{res.writeHead(500);res.end();}
+  try{
+   const url=new URL(req.url,'http://127.0.0.1:'+releaseServer.address().port);
+   if(['/login','/logout','/tools/','/workbench.html'].includes(url.pathname)){
+    const chunks=[];for await(const chunk of req)chunks.push(chunk);
+    const request=new Request(url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Buffer.concat(chunks)}:{})});
+    const response=await gate(request,{next:()=>url.pathname==='/login'?login(request,browserEnv):url.pathname==='/logout'?logout(request,browserEnv):new Response('<!doctype html><title>Private test workspace</title><main id="qualified-workspace">Protected workspace</main><a href="/logout">Sign out</a>',{headers:{'Content-Type':'text/html; charset=utf-8'}})},browserEnv);
+    res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));return;
+   }
+   const path=releaseAssets.get(req.url);
+   if(req.method!=='GET'||!path){res.writeHead(404);res.end();return;}
+   const data=await readFile(join(root,'dist',path));
+   res.writeHead(200,{'Content-Type':path.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':staticReferrer});res.end(data);
+  }catch{res.writeHead(500);res.end();}
  });
  await new Promise((resolve,reject)=>{releaseServer.once('error',reject);releaseServer.listen(0,'127.0.0.1',resolve);});
  const releaseUrl='http://127.0.0.1:'+releaseServer.address().port+'/';
@@ -599,6 +618,26 @@ try{
  const compact=await releaseGeometry();
  assert.equal(compact.hero[3],0);
  assert.ok(compact.login[3]>0&&compact.height<=846);
+ // Real navigation: first anonymous direct access, then invalid credentials,
+ // then the actual welcome form, then logout and direct access denial again.
+ await command('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await command('Page.navigate',{url:releaseUrl+'workbench.html'});
+ await until(()=>evaluate('location.pathname==="/login"&&!!document.querySelector("form")'),'Anonymous Workbench redirects to login');
+ const submitCredentials=async(selector,value)=>evaluate('(()=>{const form=document.querySelector('+JSON.stringify(selector)+');form.elements.username.value="advisor-preview";form.elements.password.value='+JSON.stringify(value)+';form.requestSubmit();})()');
+ await submitCredentials('form','synthetic-wrong-password');
+ await until(()=>evaluate('document.body.textContent.includes("Your username or password was not correct")'),'Actual browser login reaches credential check');
+ await command('Page.navigate',{url:releaseUrl});
+ await until(()=>evaluate('!!document.querySelector(".arrival-login")'),'Release welcome restored');
+ await submitCredentials('.arrival-login',browserPassword);
+ await until(()=>evaluate('location.pathname==="/tools/"&&!!document.getElementById("qualified-workspace")'),'Actual welcome form authenticates and enters protected workspace');
+ await command('Page.navigate',{url:releaseUrl+'workbench.html'});
+ await until(()=>evaluate('location.pathname==="/workbench.html"&&!!document.getElementById("qualified-workspace")'),'Signed session grants direct Workbench access');
+ await command('Page.navigate',{url:releaseUrl+'logout'});
+ await until(()=>evaluate('location.pathname==="/logout"&&!!document.querySelector("form")'),'Logout confirmation');
+ await evaluate('document.querySelector("form").requestSubmit()');
+ await until(()=>evaluate('!!document.querySelector(".arrival-login")'),'Actual browser logout');
+ await command('Page.navigate',{url:releaseUrl+'workbench.html'});
+ await until(()=>evaluate('location.pathname==="/login"&&!!document.querySelector("form")'),'Logged-out direct access denied');
   // Branded arrival and functional tool navigation; never a local credential form.
  for(const width of [1440,390]){
   await command('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width===390});
