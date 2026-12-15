@@ -3,41 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#21245c">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'none'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Sales Growth Toolkit | Choose a tool</title>
+<meta name="theme-color" content="#102b36">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'none'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Marin Sales Advisory VIP | Advisory tools</title>
 <link rel="stylesheet" href="./tools.css">
+<link rel="stylesheet" href="../src/marin-executive.css">
 </head>
-<body>
+<body class="marin-workspace">
 <a class="skip-link" href="#tool-choices">Skip to tool selection</a>
 <header>
- <div class="eyebrow">SALES GROWTH TOOLKIT</div>
- <div class="wordmark">Choose your tool</div>
- <p>Start with customer discovery, or continue with financial analysis.</p>
+ <div class="masthead"><a class="brand marin-lockup" href="../" aria-label="Marin Sales Advisory home"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 32V8l14 17L34 8v24M12 32V23l8 9 8-9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="marin-wordmark">MARIN<small>SALES ADVISORY</small></span></a><span class="edition">Client workspace <b class="marin-vip">VIP</b></span></div>
+ <div class="welcome"><h1>Your advisory workspace.</h1><p>Start with the business challenges or explore the financial opportunity directly.</p></div>
 </header>
 <main id="tool-choices">
  <div class="intro">
-  <h1>Where would you like to begin?</h1>
-  <p>Two focused tools, one consistent customer record. You can begin with a guided survey or work directly in the ROI Workbench.</p>
+  <div><h2>Choose your starting point</h2></div><p>Choose the path that fits what you already know.</p>
  </div>
  <div class="choices">
   <article class="tool">
-   <span class="step">01 / CUSTOMER DISCOVERY</span>
+   <div class="tool-kicker"><span class="step">Customer discovery</span><svg class="tool-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M9 5h17v23H6V5h3m2 6h10m-10 5h10m-10 5h7"/></svg></div>
+   <div class="tool-illustration"><svg class="tool-art" viewBox="0 0 360 110" aria-hidden="true" focusable="false" fill="none"><rect x="16" y="16" width="93" height="78" rx="5" fill="#fff" stroke="#b8c9c6"/><rect x="133" y="16" width="93" height="78" rx="5" fill="#fff" stroke="#b8c9c6"/><rect x="250" y="16" width="93" height="78" rx="5" fill="#fff" stroke="#b8c9c6"/><g stroke="#356771" stroke-width="1.5"><path d="M34 34h57M34 44h39M34 61h57M34 71h41"/><path d="M151 34h57M151 44h39M151 61h57M151 71h41"/><path d="M268 34h57M268 44h39M268 61h57M268 71h41"/><path d="M109 55h24m-6-5 6 5-6 5M226 55h24m-6-5 6 5-6 5"/></g><circle cx="91" cy="82" r="4" fill="#9a8965"/><circle cx="208" cy="82" r="4" fill="#9a8965"/><circle cx="325" cy="82" r="4" fill="#9a8965"/></svg></div>
    <h2>Sales Growth Discovery</h2>
-   <p>Walk through six short sections to capture business information. Answers can be unknown, customer-reported or supported by a published reference.</p>
-   <p class="detail">At the end, open the results in the Workbench for review, or download a reusable JSON intake file.</p>
+   <p>Tell us about your business, your sales team and what you want to improve.</p>
+   <p class="detail">Check your answers, then use them to start your business case. Skip questions you cannot answer yet.</p>
    <a class="action" href="../survey/">Start discovery survey <span aria-hidden="true">→</span></a>
   </article>
-  <article class="tool">
-   <span class="step">02 / FINANCIAL ANALYSIS</span>
+  <article class="tool featured">
+   <div class="tool-kicker"><span class="step">Financial analysis</span><svg class="tool-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 5v22h22M10 20l6-7 5 3 6-8"/></svg></div>
+   <div class="tool-illustration"><svg class="tool-art" viewBox="0 0 360 110" aria-hidden="true" focusable="false" fill="none"><g stroke="#779296" stroke-opacity=".45"><path d="M25 20H335M25 45H335M25 70H335M25 95H335"/><path d="M25 12V95H335"/></g><g fill="#789ba1"><rect x="54" y="66" width="42" height="29" rx="2"/><rect x="172" y="43" width="42" height="52" rx="2"/><rect x="290" y="13" width="42" height="82" rx="2"/></g><rect x="113" y="53" width="42" height="42" rx="2" fill="#d6bf8c"/><rect x="231" y="72" width="42" height="23" rx="2" stroke="#d6bf8c" stroke-width="1.3"/><path d="M54 66h42m17-13h42m17-10h42m76-30h42" stroke="#f6f7f4" stroke-opacity=".45"/></svg></div>
    <h2>ROI Workbench</h2>
-   <p>Open an existing customer, import a saved discovery JSON file, edit assumptions, and explore potential sales improvement scenarios.</p>
-   <p class="detail">For John and representatives working with the customer. Data and projected outcomes remain editable and subject to evidence review.</p>
-   <a class="action" href="../">Open ROI Workbench <span aria-hidden="true">→</span></a>
+   <p>Compare potential sales improvements against the investment and prepare a modeled business case.</p>
+   <p class="detail">Open customer files, review sources and adjust the assumptions during the conversation.</p>
+   <a class="action" href="../workbench.html?start=manual">Enter my figures <span aria-hidden="true">→</span></a><div class="journey-secondary"><a href="../workbench.html?start=import">Open or import a file</a><a href="../workbench.html?start=full">Detailed case</a><a href="../workbench.html">Explore an example</a></div>
   </article>
  </div>
- <p class="note"><strong>Local-first:</strong> Neither tool automatically sends customer information to a server. Saved JSON files are plaintext, so use approved storage for sensitive business data.</p>
+ <aside class="note" aria-label="Data handling"><strong>Data handling</strong><p>Customer information is processed locally. Exported files are plaintext; store them only in approved locations. These are decision-support tools, not guarantees of performance.</p></aside>
 </main>
-<footer>Sales Growth Toolkit · Customer discovery and ROI modeling remain separate experiences</footer>
+<footer><span>Marin Sales Advisory</span><a href="../">Return to advisory access</a></footer>
 </body>
 </html>

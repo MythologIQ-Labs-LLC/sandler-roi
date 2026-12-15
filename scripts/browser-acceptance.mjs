@@ -1,5 +1,9 @@
 import {spawn,spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {login} from '../netlify/functions/pilot-login.mjs';
+import {logout} from '../netlify/functions/pilot-logout.mjs';
+import {gate} from '../netlify/edge-functions/pilot-gate.js';
 import {mkdir,mkdtemp,readFile,readdir,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve,dirname} from 'node:path';
@@ -16,7 +20,7 @@ const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-dev-shm-u
  '--disable-gpu','--no-first-run','--no-default-browser-check',
  '--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream',
  '--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
-let ws;
+let ws,releaseServer;
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function until(fn,description,attempts=120){
  let last;
@@ -121,9 +125,20 @@ try{
   'navVisible:getComputedStyle(document.querySelector(".journey")).display!=="none"};})()');
  await command('Page.enable');await command('Runtime.enable');
  await command('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
- await command('Page.navigate',{url:'http://127.0.0.1:4174/?devFeedback=1'});
+ await command('Page.navigate',{url:'http://127.0.0.1:4174/workbench.html?devFeedback=1'});
  await until(async()=>await evaluate('document.body.dataset.stage==="discover"&&document.getElementById("cost")?.textContent==="$79,200"')===true,
   'ROI Workbench app initialization');
+ // Validate the approved palette in the actual rendered workbench, not a mockup.
+ const palette=await evaluate('(()=>{const css=s=>getComputedStyle(document.querySelector(s));return {header:css(".top").backgroundImage,headerText:css(".top .brand-product").color,canvas:css("body").backgroundColor,card:css(".baseline-stage").backgroundColor,tile:css(".baseline-point").backgroundImage,input:css("#field-prospect").backgroundColor,selected:css("[role=tab][aria-selected=true]").backgroundImage,shadow:css(".baseline-stage").boxShadow,primary:css("#present").backgroundImage}})()');
+ assert.match(palette.header,/rgb\(6, 43, 58\)/,'Marine toolbar gradient');
+ assert.equal(palette.headerText,'rgb(255, 250, 240)');
+ assert.notEqual(palette.canvas,palette.card,'Canvas and card must be visually distinct');
+ assert.notEqual(palette.card,palette.input,'Editable controls must be distinct from card surfaces');
+ assert.match(palette.tile,/rgb\(223, 232, 235\)/,'Cool inset KPI tile');
+ assert.match(palette.selected,/rgb\(239, 210, 143\)/,'Champagne active tab');
+ assert.notEqual(palette.shadow,'none','Cards must have depth');
+ assert.match(palette.primary,/rgb\(230, 183, 92\)/,'Gold presentation action');
+ console.log('Marine & Champagne appearance:',JSON.stringify(palette));
  let measurements=await sample();
  console.log('Desktop Discover initial:',JSON.stringify(measurements));
  const initialVisibility=await visibleStage();
@@ -211,6 +226,74 @@ try{
  assert.doesNotMatch(owned.visibleCopy,/\bprospect\b/i);
  assert.match(phase.modelText,/Current baseline/);
  assert.match(phase.modelText,/26\.4%/);
+ // Driver rows expose actionable controls and the exact assumption they edit.
+ for(const [label,key] of [["Price retention","pricePoints"],["Better win rates","winPoints"],
+   ["National / major accounts","nationalAccounts"],["Faster sales onboarding","rampMonthsSaved"],
+   ["Customer renewals","renewalPoints"]]){
+   const focused=await evaluate('(()=>{const label='+JSON.stringify("Edit assumptions: "+label)+';'+
+    'Array.from(document.querySelectorAll("#levers button")).find(b=>b.getAttribute("aria-label")===label).click();'+
+    'return document.activeElement.id;})()');
+   assert.equal(focused,"field-"+key);
+ }
+ const editValue=async(key,value)=>evaluate('(()=>{const el=document.getElementById('+JSON.stringify("field-"+key)+');'+
+  'el.value='+JSON.stringify(String(value))+';el.dispatchEvent(new Event("input",{bubbles:true}));})()');
+ for(const [driver,key,changed,original] of [["pricing","pricePoints",1.5,0.5],["wins","winPoints",3,2],["accounts","nationalAccounts",2,1]]){
+   const benefitBefore=await evaluate('document.getElementById("benefit").textContent');
+   await editValue(key,changed);
+   assert.notEqual(await evaluate('document.getElementById("benefit").textContent'),benefitBefore,
+     driver+" edit must affect financial calculation");
+   await editValue(key,original);
+   await evaluate('document.getElementById('+JSON.stringify("include-driver-"+driver)+').click()');
+   assert.equal(await evaluate('document.getElementById('+JSON.stringify("include-driver-"+driver)+').checked'),false);
+   assert.notEqual(await evaluate('document.getElementById("benefit").textContent'),benefitBefore);
+   await evaluate('document.getElementById('+JSON.stringify("include-driver-"+driver)+').click()');
+   assert.equal(await evaluate('document.getElementById("benefit").textContent'),benefitBefore);
+ }
+ await evaluate('Array.from(document.querySelectorAll(".assumption-group>.edit-assumptions")).find(b=>b.textContent.includes("renewal baseline")).click()');
+ assert.equal(await evaluate('document.body.dataset.stage'),"discover");
+ assert.equal(await evaluate('document.activeElement.id'),"field-baselineRenewalRatePct");
+ await editValue("baselineRenewalRatePct",80);
+ await editValue("annualRenewalEligibleRevenue",1000000);
+ await editValue("renewalMarginPct",40);
+ await evaluate('document.querySelector("[data-workbench-nav=model]").click()');
+ const aggregateBeforeRenewal=await evaluate('document.getElementById("benefit").textContent');
+ await editValue("targetAnnualProposals",200);
+ await editValue("targetAvgDealValue",40000);
+ assert.equal(await evaluate('document.getElementById("present-proposal-panel").getClientRects().length'),0);
+ await evaluate('document.querySelector("[data-workbench-nav=compare]").click()');
+ assert.match(await evaluate('document.getElementById("compare-proposal-note").textContent'),/250 → 200/);
+ await evaluate('document.querySelector("[data-workbench-nav=present]").click()');
+ assert.equal(await evaluate('document.getElementById("proposal-current-revenue").textContent'),"$1,875,000");
+ assert.equal(await evaluate('document.getElementById("proposal-future-revenue").textContent'),"$2,112,000");
+ assert.equal(await evaluate('document.getElementById("benefit").textContent'),aggregateBeforeRenewal);
+ await evaluate('document.querySelector("[data-workbench-nav=model]").click()');
+ await editValue("targetAnnualProposals","");
+ await editValue("targetAvgDealValue","");
+ await editValue("renewalPoints",5);
+ await editValue("renewalCapturePct",60);
+ assert.match(await evaluate('document.getElementById("model-behavior").textContent'),/83\.0%/);
+ assert.equal(await evaluate('document.getElementById("field-baselineRenewalRatePct").value'),"80");
+ assert.equal(await evaluate('document.getElementById("present-renewal-panel").getClientRects().length'),0,
+  'renewal financial values must remain hidden before Present');
+ await evaluate('document.querySelector("[data-workbench-nav=compare]").click()');
+ assert.match(await evaluate('document.getElementById("compare-behavior").textContent'),/83\.0%/);
+ await evaluate('document.querySelector("[data-workbench-nav=present]").click()');
+ assert.equal(await evaluate('document.getElementById("renewal-retained-revenue").textContent'),"$30,000");
+ assert.equal(await evaluate('document.getElementById("renewal-contribution").textContent'),"$12,000");
+ assert.equal(await evaluate('document.getElementById("benefit").textContent'),aggregateBeforeRenewal,
+  'renewal sensitivity must not double count into aggregate ROI');
+ await evaluate('document.querySelector("[data-workbench-nav=model]").click()');
+ await editValue("renewalPoints",25);
+ assert.match(await evaluate('document.getElementById("model-renewal-note").textContent'),/exceeds 100%/);
+ await editValue("renewalPoints","");
+ await editValue("renewalCapturePct",100);
+ await evaluate('document.querySelector("[data-workbench-nav=discover]").click()');
+ for(const key of ["baselineRenewalRatePct","annualRenewalEligibleRevenue","renewalMarginPct"])await editValue(key,"");
+ // Restore the prior Discover tab so subsequent layout checks exercise Engagement.
+ await evaluate('document.querySelector("[data-discover-tab=engagement]").click()');
+ await evaluate('document.querySelector("[data-workbench-nav=model]").click()');
+ phase=await visibleStage();
+
  for(const key of ['scenario','roi','benefit','comparison']){
   assert.equal(phase[key],false,'Model disclosed financial return too early: '+key);
  }
@@ -474,18 +557,134 @@ try{
  assert.doesNotMatch(JSON.stringify(manifest),/Demo Customer|79200/,'feedback must not capture customer data');
  await evaluate('document.getElementById("feedback-exit").click()');
  // The normal customer URL must not expose development feedback controls.
- await command('Page.navigate',{url:'http://127.0.0.1:4174/'});
+ await command('Page.navigate',{url:'http://127.0.0.1:4174/workbench.html'});
  const hiddenByDefault=await until(async()=>evaluate('document.readyState==="complete"&&'+
    'document.getElementById("feedback-toggle")?.hidden===true'),"feedback hidden without development URL");
  assert.equal(hiddenByDefault,true);
 
- // Toolkit selector is its own static entry point; legacy workbench bookmarks still work.
+ // Test the generated Netlify release document, not the credential-free static demo.
+ const releaseBuild=spawnSync(process.execPath,['scripts/build-netlify.mjs'],{cwd:root,encoding:'utf8'});
+ assert.equal(releaseBuild.status,0,releaseBuild.stderr);
+ const releaseAssets=new Map([['/','index.html'],['/src/marin-entry.css','src/marin-entry.css'],['/src/marin-executive.css','src/marin-executive.css'],['/src/pilot-login.css','src/pilot-login.css']]);
+ // Exercise actual browser form navigation against the production handlers.
+ // Synthetic credential only; do not load hosting secrets into the test.
+ const browserPassword='synthetic-browser-pilot';
+ const browserEnv=name=>name==='MARIN_ADMIN_PASSWORD'?browserPassword:undefined;
+ const netlifyConfig=await readFile(join(root,'netlify.toml'),'utf8');
+ const staticReferrer=netlifyConfig.match(/Referrer-Policy = "([^"]+)"/)?.[1];
+ assert.equal(staticReferrer,'same-origin');
+ releaseServer=createServer(async(req,res)=>{
+  try{
+   const url=new URL(req.url,'http://127.0.0.1:'+releaseServer.address().port);
+   if(['/login','/logout','/tools/','/workbench.html'].includes(url.pathname)){
+    const chunks=[];for await(const chunk of req)chunks.push(chunk);
+    const request=new Request(url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Buffer.concat(chunks)}:{})});
+    const response=await gate(request,{next:()=>url.pathname==='/login'?login(request,browserEnv):url.pathname==='/logout'?logout(request,browserEnv):new Response('<!doctype html><title>Private test workspace</title><main id="qualified-workspace">Protected workspace</main><a href="/logout">Sign out</a>',{headers:{'Content-Type':'text/html; charset=utf-8'}})},browserEnv);
+    res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));return;
+   }
+   const path=releaseAssets.get(req.url);
+   if(req.method!=='GET'||!path){res.writeHead(404);res.end();return;}
+   const data=await readFile(join(root,'dist',path));
+   res.writeHead(200,{'Content-Type':path.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':staticReferrer});res.end(data);
+  }catch{res.writeHead(500);res.end();}
+ });
+ await new Promise((resolve,reject)=>{releaseServer.once('error',reject);releaseServer.listen(0,'127.0.0.1',resolve);});
+ const releaseUrl='http://127.0.0.1:'+releaseServer.address().port+'/';
+ const releaseGeometry=()=>evaluate('(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y+scrollY,r.width,r.height].map(x=>Math.round(x*100)/100)};return {hero:rect(".hero"),exhibit:rect(".exhibit"),login:rect(".arrival-login"),survey:rect("#enter-workspace"),footer:rect(".site-footer"),height:document.documentElement.scrollHeight,width:document.documentElement.scrollWidth}})()');
+ for(const [width,height] of [[1440,900],[1698,900],[1280,720],[1024,768],[768,1024],[390,844],[360,640]]){
+  await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+  await command('Page.navigate',{url:releaseUrl});
+  await until(()=>evaluate('document.readyState==="complete"&&!!document.querySelector(".arrival-login")'),'Netlify release arrival loaded');
+  assert.equal(await evaluate('document.querySelector(".arrival-login").getAttribute("action")'),'/login');
+  const before=await releaseGeometry();
+  assert.ok(before.height<=height+2,'Release arrival requires page scrolling at '+width+'x'+height+': '+JSON.stringify(before));
+  assert.ok(before.width<=width+2,'Release arrival horizontal overflow at '+width);
+  await evaluate('document.querySelector(".data-toggle").click()');
+  assert.equal(await evaluate('document.querySelector("#access-data-panel").matches(":popover-open")'),true);
+  await sleep(50);
+  assert.deepEqual(await releaseGeometry(),before,'Data overlay must not move surrounding layout at '+width);
+  assert.ok(await evaluate('(()=>{const p=document.querySelector("#access-data-panel");const r=p.getBoundingClientRect();return p.scrollHeight<=p.clientHeight+1&&r.top>=0&&r.bottom<=innerHeight+1})()'),'Disclosure must fit without internal scrolling');
+  const shot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  await writeFile(join(output,'marin-release-disclosure-'+width+'.png'),Buffer.from(shot.data,'base64'));
+  await evaluate('document.querySelector("[popovertargetaction=hide]").click()');
+  assert.equal(await evaluate('document.querySelector("#access-data-panel").matches(":popover-open")'),false);
+  assert.deepEqual(await releaseGeometry(),before,'Closing disclosure must preserve geometry');
+  if(width<=900){
+   await evaluate('document.querySelector("label[for=arrival-example]").click()');
+   assert.equal(await evaluate('document.querySelector(".access").getClientRects().length'),0);
+   const example=await releaseGeometry();
+   assert.ok(example.hero[3]>0&&example.exhibit[3]>0,'Example view is reachable');
+   assert.ok(example.height<=height+2&&example.width<=width+2,'Example view must fit without scrolling at '+width);
+   await evaluate('document.querySelector("label[for=arrival-access]").click()');
+   assert.deepEqual(await releaseGeometry(),before,'Return to access preserves geometry');
+  }
+ }
+ // Resize the same document without a reload, and verify reflow rather than clipping.
+ await command('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await sleep(50);
+ const resized=await releaseGeometry();
+ assert.ok(resized.hero[3]>0&&resized.exhibit[3]>0&&resized.login[3]>0&&resized.height<=902);
+ await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+ await sleep(50);
+ const compact=await releaseGeometry();
+ assert.equal(compact.hero[3],0);
+ assert.ok(compact.login[3]>0&&compact.height<=846);
+ // Real navigation: first anonymous direct access, then invalid credentials,
+ // then the actual welcome form, then logout and direct access denial again.
+ await command('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await command('Page.navigate',{url:releaseUrl+'workbench.html'});
+ await until(()=>evaluate('location.pathname==="/login"&&!!document.querySelector("form")'),'Anonymous Workbench redirects to login');
+ const submitCredentials=async(selector,value)=>evaluate('(()=>{const form=document.querySelector('+JSON.stringify(selector)+');form.elements.username.value="advisor-preview";form.elements.password.value='+JSON.stringify(value)+';form.requestSubmit();})()');
+ await submitCredentials('form','synthetic-wrong-password');
+ await until(()=>evaluate('document.body.textContent.includes("Your username or password was not correct")'),'Actual browser login reaches credential check');
+ await command('Page.navigate',{url:releaseUrl});
+ await until(()=>evaluate('!!document.querySelector(".arrival-login")'),'Release welcome restored');
+ await submitCredentials('.arrival-login',browserPassword);
+ await until(()=>evaluate('location.pathname==="/tools/"&&!!document.getElementById("qualified-workspace")'),'Actual welcome form authenticates and enters protected workspace');
+ await command('Page.navigate',{url:releaseUrl+'workbench.html'});
+ await until(()=>evaluate('location.pathname==="/workbench.html"&&!!document.getElementById("qualified-workspace")'),'Signed session grants direct Workbench access');
+ await command('Page.navigate',{url:releaseUrl+'logout'});
+ await until(()=>evaluate('location.pathname==="/logout"&&!!document.querySelector("form")'),'Logout confirmation');
+ await evaluate('document.querySelector("form").requestSubmit()');
+ await until(()=>evaluate('!!document.querySelector(".arrival-login")'),'Actual browser logout');
+ await command('Page.navigate',{url:releaseUrl+'workbench.html'});
+ await until(()=>evaluate('location.pathname==="/login"&&!!document.querySelector("form")'),'Logged-out direct access denied');
+  // Branded arrival and functional tool navigation; never a local credential form.
+ for(const width of [1440,390]){
+  await command('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width===390});
+  await command('Page.navigate',{url:'http://127.0.0.1:4174/'});
+  await until(()=>evaluate('!!document.getElementById("enter-workspace")&&document.readyState==="complete"'),'Marin arrival loaded');
+  assert.equal(await evaluate('document.querySelectorAll("form,input").length'),0);
+  assert.equal(await evaluate('document.querySelector(".access-details").open'),false,'Data disclosure starts collapsed');
+  assert.equal(await evaluate('document.querySelectorAll("#enter-workspace").length'),1,'Single primary arrival action');
+  assert.equal(await evaluate('document.querySelectorAll(".reserve-art[role=img][aria-label]").length'),1,'Accessible illustrative financial exhibit');
+  assert.equal(await evaluate('document.querySelectorAll(".exhibit-row").length'),4,'Three sample scenarios and investment');
+  assert.equal(await evaluate('document.querySelector(".example").textContent'),"Illustrative only");
+  assert.equal(await evaluate('document.querySelectorAll(".reserve-art a,.reserve-art script,.reserve-art foreignObject").length'),0,'Financial exhibit must be inert');
+  await evaluate('document.querySelector(".access-details summary").click()');
+  assert.equal(await evaluate('document.querySelector(".access-details").open'),true,'Data handling disclosure opens');
+  await evaluate('document.querySelector(".access-details summary").click()');
+  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+2'),'arrival horizontal overflow');
+  const shot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  await writeFile(join(output,'marin-arrival-'+width+'.png'),Buffer.from(shot.data,'base64'));
+  await evaluate('document.getElementById("enter-workspace").click()');
+  await until(()=>evaluate('document.querySelectorAll(".tool").length===2'),'arrival workspace link');
+  assert.equal(await evaluate('document.querySelectorAll(".tool.featured").length'),1,'Exactly one primary tool');
+  assert.equal(await evaluate('document.querySelectorAll(".tool-illustration svg[aria-hidden=true]").length'),2,'Both tools have local decorative vector art');
+  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+2'),'workspace horizontal overflow');
+  const workspaceShot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  await writeFile(join(output,'marin-workspace-'+width+'.png'),Buffer.from(workspaceShot.data,'base64'));
+ }
+ await command('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ // Toolkit selector is its own static entry point.
  await command('Page.navigate',{url:'http://127.0.0.1:4174/tools/'});
  const toolsReady=await until(async()=>evaluate('document.querySelectorAll(".tool").length===2'),
    'tool selector loaded');
  assert.equal(toolsReady,true);
  assert.equal(await evaluate('Array.from(document.querySelectorAll(".tool a")).some(a=>a.getAttribute("href")==="../survey/")'),true);
- assert.equal(await evaluate('Array.from(document.querySelectorAll(".tool a")).some(a=>a.getAttribute("href")==="../")'),true);
+ assert.equal(await evaluate('Array.from(document.querySelectorAll(".tool a")).some(a=>a.getAttribute("href")==="../workbench.html")'),true);
+ assert.equal(await evaluate('Array.from(document.querySelectorAll(".tool a")).some(a=>a.getAttribute("href")==="../workbench.html?start=manual")'),true);
+ assert.equal(await evaluate('Array.from(document.querySelectorAll(".tool a")).some(a=>a.getAttribute("href")==="../workbench.html?start=import")'),true);
  const toolsScreenshot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
  await writeFile(join(output,'tool-selector-desktop.png'),Buffer.from(toolsScreenshot.data,'base64'));
  await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
@@ -590,7 +789,7 @@ try{
  assert.ok(await evaluate('Array.from(document.querySelectorAll("#evidence-register input")).some(el=>el.maxLength===2048)'),
    'Workbench source editor must retain complete published citation length');
  // Saved-file fallback is independent of session handoff.
- await command('Page.navigate',{url:'http://127.0.0.1:4174/'});
+ await command('Page.navigate',{url:'http://127.0.0.1:4174/workbench.html'});
  const workbenchReady=await until(async()=>evaluate('!!document.getElementById("import-intake-file")&&!!document.getElementById("field-prospect")'),
    'workbench ready for survey handoff');
  assert.equal(workbenchReady,true);
@@ -683,6 +882,7 @@ try{
  console.log('REAL BROWSER ACCEPTANCE PASS: Chromium rendered geometry, 4 tabs, desktop scroll budget, mobile overflow, Present nav.');
 }finally{
  if(ws&&ws.readyState===WebSocket.OPEN)ws.close();
+ if(releaseServer)await new Promise(resolve=>releaseServer.close(resolve));
  server.kill('SIGTERM');
  browser.kill('SIGTERM');
  // Chrome still writes its user profile while closing; await termination

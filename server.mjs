@@ -6,6 +6,8 @@ import { dirname, join } from "node:path";
 const root=dirname(fileURLToPath(import.meta.url));
 const files={
   "/":"index.html", "/index.html":"index.html",
+  "/workbench.html":"workbench.html", "/src/marin-entry.css":"src/marin-entry.css",
+  "/src/marin-executive.css":"src/marin-executive.css",
   "/concepts/":"concepts/index.html", "/concepts/index.html":"concepts/index.html",
   "/concepts/concepts.css":"concepts/concepts.css", "/concepts/concepts.mjs":"concepts/concepts.mjs",
   "/tools/":"tools/index.html", "/tools/index.html":"tools/index.html",
@@ -36,8 +38,8 @@ const server=createServer(async(req,res)=>{
   if(!mapped){res.writeHead(404,{"Content-Type":"text/plain; charset=utf-8","X-Content-Type-Options":"nosniff"});res.end("Not found");return;}
   try{
     const data=await readFile(join(root,mapped));
-    res.writeHead(200,{"Content-Type":types[mapped.slice(mapped.lastIndexOf("."))]??"application/octet-stream","Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://go.nextlevel.sandler.com; connect-src 'none'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'","X-Content-Type-Options":"nosniff","Cache-Control":"no-store"});
+    res.writeHead(200,{"Content-Type":types[mapped.slice(mapped.lastIndexOf("."))]??"application/octet-stream","Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'","X-Content-Type-Options":"nosniff","Cache-Control":"no-store"});
     res.end(req.method==="HEAD"?undefined:data);
   }catch{res.writeHead(500,{"Content-Type":"text/plain; charset=utf-8"});res.end("Unable to serve application");}
 });
-server.listen(port,host,()=>console.log("Sandler ROI Workbench: http://"+host+":"+port));
+server.listen(port,host,()=>console.log("Marin Sales Advisory: http://"+host+":"+port));

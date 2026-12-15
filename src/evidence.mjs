@@ -6,6 +6,7 @@ export const MAX_EVIDENCE_SOURCE_LENGTH = 2048;
 export const EVIDENCE_STATUSES = Object.freeze({
   illustrative: "Illustrative example",
   unconfirmed: "Unconfirmed prospect figure",
+  "conservative-estimate": "Conservative estimate (user-declared)",
   "prospect-reported": "Prospect-reported",
   "document-cited": "Document cited (user-declared)",
   "external-reference": "Published reference (not customer data)",
@@ -25,6 +26,12 @@ export const BASELINE_FIELDS = Object.freeze({
   additionalMonthlyCost:"Additional monthly implementation expense",
   travelCost:"Travel and logistics",technologyCost:"Software and technology",
   adminCost:"Coaching and administration",otherCost:"Other investment",
+  baselineRenewalRatePct:"Current revenue-weighted renewal rate",
+  annualRenewalEligibleRevenue:"Annual renewal-eligible revenue",renewalMarginPct:"Renewal contribution margin",
+  quotaAttainmentPct:"Percentage of sales reps hitting quota",
+  pipelineStage10:"Confirmed meeting with qualified opportunity (10%)",
+  pipelineStage30:"Next stage (30%; name to confirm)",
+  pipelineStage60:"Proposal delivered (60%)",pipelineStage85:"Verbal received (85%)",
   pipelineValue:"Qualified pipeline",pipelinePeriodWeeks:"Pipeline observation weeks",
   pipelineRevenueConversionPct:"Pipeline-to-revenue expectation",
   pipelineAttributionPct:"Pipeline sensitivity factor"
@@ -73,18 +80,20 @@ export function normalizeEvidence(candidate,input) {
 export function assessEvidence(input,evidence,enabled) {
   const normalized=normalizeEvidence(evidence,input);
   const keys=requiredEvidenceKeys(input,enabled);
-  const illustrative=[],unconfirmed=[],missingSources=[],claimed=[];
+  const illustrative=[],unconfirmed=[],missingSources=[],claimed=[],estimates=[],references=[];
   for(const key of keys){
     const record=normalized[key];
     if(record.status==="illustrative")illustrative.push(key);
     if(record.status==="unconfirmed")unconfirmed.push(key);
-    if((record.status==="document-cited"||record.status==="external-reference"||record.status==="finance-reviewed")&&!record.source)
+    if(record.status==="conservative-estimate")estimates.push(key);
+    if(record.status==="external-reference")references.push(key);
+    if((record.status==="document-cited"||record.status==="external-reference"||record.status==="finance-reviewed"||record.status==="conservative-estimate")&&!record.source)
       missingSources.push(key);
     if(record.status==="prospect-reported"||record.status==="document-cited"||record.status==="external-reference"||record.status==="finance-reviewed")
       claimed.push(key);
   }
   return {
-    requiredCount:keys.length,illustrative,unconfirmed,missingSources,claimed,
+    requiredCount:keys.length,illustrative,unconfirmed,missingSources,claimed,estimates,references,
     declarationsComplete:!illustrative.length&&!unconfirmed.length&&!missingSources.length,
     independentlyVerified:false,
     notice:"Input statuses are rep/user declarations, not independently checked evidence; projected benefits remain hypothetical."

@@ -1,0 +1,249 @@
+/* Canonical executive visual system. The page-specific styles own layout and behavior.
+   Preserve compact Workbench navigation and screen/print semantics. */
+:root{--marin-marine:#102b36;--marin-paper:#f5f6f3;--marin-ink:#17343f;--marin-gold:#d6bf8c;--marin-muted:#52676e;--marin-line:#d6deda;--marin-surface:#fff;--marin-type:"Segoe UI",Arial,sans-serif}
+@media screen{
+ body.marin-entry,body.marin-workspace,body.marin-survey,body.marin-workbench{background:var(--marin-paper);color:var(--marin-ink);font-family:var(--marin-type)}
+ .marin-lockup{display:flex;align-items:center;gap:12px;color:var(--marin-ink);text-decoration:none;flex-shrink:0}
+ .marin-lockup .mark{width:38px;height:38px;padding:5px;flex:none;color:#8a744b;border:1px solid #b6a17a;box-shadow:none}
+ .marin-lockup .marin-wordmark{font-size:20px;letter-spacing:.17em;line-height:1.05;font-weight:650}
+ .marin-lockup .marin-wordmark small{display:block;font-size:9px;letter-spacing:.12em;margin-top:5px;font-weight:550}
+ .marin-separator{display:block;width:1px;height:28px;background:var(--marin-line);flex:none}
+ .marin-vip{border:1px solid #b6a17a;border-radius:4px;padding:4px 10px;color:#715d38;font-size:11px;letter-spacing:.08em;font-weight:650}
+ .marin-workspace header{background:transparent;color:var(--marin-ink);padding:0 max(26px,calc((100vw - 1330px)/2))}
+ .marin-workspace .masthead{border:0;padding:22px 0}
+ .marin-workspace .edition{color:var(--marin-muted)}
+ .marin-workspace .welcome{background:var(--marin-marine);color:#f6f7f4;border-radius:12px;padding:32px 36px;max-width:none}
+ .marin-workspace .welcome h1{font-size:clamp(32px,4vw,54px);margin:0 0 12px;max-width:25ch}
+ .marin-workspace .welcome p{color:#c9d9d7;max-width:56ch}
+ .marin-workspace main,.marin-workspace footer{max-width:1382px}
+ .marin-workspace .tool{border:1px solid var(--marin-line);border-radius:10px;padding:24px;box-shadow:none;min-height:330px}
+ .marin-workspace .tool.featured{border-color:#819b9e}
+ .marin-workspace .tool-illustration{height:110px;background:#eef1eb;border-radius:5px}
+ .marin-workspace .featured .tool-illustration{background:var(--marin-marine)}
+ .marin-workspace .action,.marin-survey button.primary,.marin-workbench .btn-primary{background:var(--marin-marine);color:#fff;border-color:var(--marin-marine);border-radius:5px}
+ .marin-workspace .tool:not(.featured) .action{background:#fff;color:var(--marin-ink);border-color:#bccbc8}
+ .marin-workspace .featured .action:hover,.marin-survey button.primary:hover,.marin-workbench .btn-primary:hover{background:#245361;border-color:#245361}
+ .marin-workspace .tool:not(.featured) .action:hover{background:#f1f5f2}
+ .marin-survey .masthead,.marin-workbench .top{background:var(--marin-paper);color:var(--marin-ink);border-bottom:1px solid var(--marin-line);box-shadow:none}
+ .marin-survey .survey-brand{flex-wrap:wrap;gap:10px}
+ .marin-survey .wordmark,.marin-workbench .brand-product{color:var(--marin-ink);font-size:18px;font-weight:600;letter-spacing:-.025em}
+ .marin-survey .back-link,.marin-survey .local-note,.marin-workbench .brand-sub{color:var(--marin-muted)}
+ .marin-survey .intro{background:var(--marin-marine);color:#f6f7f4;border-radius:10px;padding:24px 26px}
+ .marin-survey .intro .eyebrow{color:var(--marin-gold)}
+ .marin-survey #step-description{color:#c9d9d7}
+ .marin-survey .progress{background:#52747a}
+ .marin-survey .progress #progress-fill{background:var(--marin-gold)}
+ .marin-survey .form-card,.marin-survey .aside{background:#fff;border-color:var(--marin-line);box-shadow:none;border-radius:10px}
+ .marin-workbench{--stable:var(--marin-marine);--ink:var(--marin-ink);--paper:var(--marin-paper);--muted:var(--marin-muted);--hairline:var(--marin-line);--fresh:var(--marin-gold)}
+ .marin-workbench .brand-wordmark.marin-lockup{width:auto;color:var(--marin-ink);gap:8px}
+ .marin-workbench .brand-wordmark.marin-lockup .mark{width:30px;height:30px;padding:3px}
+ .marin-workbench .brand-wordmark .marin-wordmark{font-size:17px}
+ .marin-workbench .brand-wordmark .marin-wordmark small{font-size:7px;margin-top:3px}
+ .marin-workbench .brand-divider{background:var(--marin-line)}
+ .marin-workbench .btn-dark{background:#fff;color:var(--marin-ink);border-color:#bccbc8}
+ .marin-workbench .btn-dark:hover{background:#e9efeb}
+ .marin-workbench .top :focus-visible{outline-color:#297a91}
+ .marin-workbench .card,.marin-workbench[data-stage="discover"] .side{border-color:var(--marin-line);border-radius:10px;box-shadow:none}
+ .marin-workbench .baseline-stage,.marin-workbench .validation-stage,.marin-workbench .reveal-stage{border-top-color:var(--marin-line)}
+ .marin-workbench .stage-intro h1{font-weight:600;color:var(--marin-ink)}
+ .marin-workbench .stage-intro p{color:var(--marin-muted)}
+ .marin-workbench .reveal-primary{background:var(--marin-marine);border-radius:8px}
+ .marin-workbench .reveal-primary span,.marin-workbench .reveal-primary small{color:#d8e5e1}
+ .marin-workbench .reveal-submetric{background:var(--marin-paper);border-color:var(--marin-line);border-radius:8px}
+ .marin-workbench .executive-brief{background:#fff;border:1px solid var(--marin-line);border-left:3px solid #ad925b;box-shadow:none;border-radius:8px}
+ .marin-workbench .bar-track{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),#a9b8b744 calc(25% - 1px),#a9b8b744 25%),#eef1eb}
+ .marin-workbench .bar-fill{background:#789ba1}
+ .marin-workbench .bar-row.active .bar-fill{background:#ad925b}
+ .marin-workbench .investment-row .bar-fill{background:transparent}
+ .marin-workbench .discover-switcher [role="tab"]{background:#f0f2ed;color:var(--marin-ink)}
+ .marin-workbench .discover-switcher [aria-selected="true"]{background:#f4eee0;border-color:#c9b58b}
+ .marin-workspace :focus-visible,.marin-survey :focus-visible,.marin-workbench :focus-visible{outline-color:#297a91}
+ .marin-workspace .featured .action:focus-visible,.marin-survey .intro :focus-visible{outline-color:#297a91}
+}
+@media screen and (max-width:720px){
+ .marin-workspace header{padding:0 16px}.marin-workspace .masthead{padding:16px 0}.marin-workspace .welcome{padding:24px}
+ .marin-lockup{gap:8px}.marin-lockup .mark{width:32px;height:32px}.marin-lockup .marin-wordmark{font-size:17px}.marin-lockup .marin-wordmark small{font-size:8px}
+ .marin-workspace .tool{min-height:0;padding:20px}.marin-workspace .tool-illustration{height:90px}
+ .marin-survey .intro{padding:20px}.marin-survey .wordmark,.marin-workbench .brand-product{font-size:15px}
+ .marin-workbench .brand-wordmark.marin-lockup .mark{width:26px;height:26px}
+ .marin-workbench .brand-wordmark .marin-wordmark{font-size:15px}
+ .marin-survey .local-note{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Executive decision brief and independent horizon exhibit. */
+.outlook-editor{border:1px solid #d6deda;border-radius:8px;padding:14px;margin-top:18px;background:#f5f6f3}
+.outlook-editor summary{cursor:pointer;color:#17343f;font-weight:650}
+.outlook-editor[open] summary{margin-bottom:14px}
+.outlook-editor h3,.executive-brief h3{font-size:14px;line-height:1.4;margin:14px 0 7px;color:#17343f}
+.brief-context{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.brief-context>div{border:1px solid #d6deda;border-radius:6px;padding:12px;background:#f5f6f3;overflow-wrap:anywhere;min-width:0}
+.brief-context h3{margin:0 0 6px}.brief-context p{margin:0;font-size:13px}
+.brief-context strong{font-size:18px;font-variant-numeric:tabular-nums}
+.outlook-table-wrap{max-width:100%;overflow-x:auto}.outlook-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.outlook-table th,.outlook-table td{text-align:right;padding:9px 8px;border-bottom:1px solid #d6deda}
+.outlook-table th:first-child{text-align:left}.outlook-table thead{background:#f0f2ed;color:#52676e}.outlook-table td:last-child{background:#f4eee0;font-weight:650}
+.executive-brief>h3{margin-top:18px}.executive-brief p{overflow-wrap:anywhere}
+@media(max-width:550px){.brief-context{grid-template-columns:1fr}.outlook-table th,.outlook-table td{padding:6px 4px;font-size:10px;overflow-wrap:anywhere}}
+@media print{.outlook-editor{display:none!important}.outlook-table-wrap{overflow:visible}.outlook-table{font-size:9pt}.brief-context>div{padding:7px}.brief-context{gap:6px}.executive-brief h3{font-size:11pt}.outlook-table tr{break-inside:avoid}}
+
+/* Quick case uses the same customer state and report; hide irrelevant editing groups. */
+.stage-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.stage-actions label{font-size:11px;color:#52676e;font-weight:600}
+.stage-actions select{border:1px solid #bccbc8;border-radius:5px;background:#fff;color:#17343f;padding:7px 8px;font-size:12px;max-width:100%}
+body[data-model-mode="quick"] .comprehensive-only,body[data-model-mode="quick"] #levers{display:none!important}
+#baseline-fields details[hidden],#assumptions fieldset[hidden],#quick-start[hidden]{display:none!important}
+#quick-start{margin:0 0 12px}
+@media(max-width:720px){.stage-actions{justify-content:flex-start;flex:1 1 100%}.stage-actions label{flex:0 0 auto}.stage-actions select{flex:1 1 auto}}
+@media print{.stage-actions{display:none!important}}
+
+/* Keep the desktop baseline summary within the meeting viewport as context grows.
+   Three compact columns replace the extra row introduced by quota attainment.
+   Do not clip content or suppress scrolling at narrow widths/large text zoom. */
+@media screen and (min-width:1350px){
+ body[data-stage="discover"] .baseline-stage{padding:18px}
+ body[data-stage="discover"] .baseline-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+ body[data-stage="discover"] .baseline-point{padding:10px;gap:4px;min-width:0;overflow-wrap:anywhere}
+ body[data-stage="discover"] .baseline-point strong{font-size:18px;line-height:1.2}
+ body[data-stage="discover"] .baseline-point .baseline-source{margin-top:2px}
+ body[data-stage="discover"] .baseline-point .edit-baseline{margin-top:4px;min-height:28px;max-width:100%}
+ body[data-stage="discover"] .baseline-investment{padding:10px 0}
+}
+
+/* Warm parchment and subtle local grain. Keep form surfaces clear. */
+:root{--marin-paper:#e4dac8;--marin-surface:#eee5d5;--marin-line:#cbbda7;--marin-input:#f2eadc;--marin-inset:#e7ddcc;--marin-muted:#465b62}
+@media screen{
+ body.marin-entry,body.marin-workspace,body.marin-survey,body.marin-workbench{
+ background-color:var(--marin-paper);background-image:radial-gradient(ellipse at 12% 0%,#f1e7d580,transparent 65%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23908068' opacity='.09' filter='url(%23g)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");}
+ .marin-entry .access,.marin-workspace .tool,.marin-survey .form-card,.marin-survey .aside,.marin-workbench .card,.marin-workbench[data-stage="discover"] .side{background-color:var(--marin-surface)}
+ .marin-survey .masthead,.marin-workbench .top{background-color:#e7ddcc}
+ .marin-workbench .discover-panel-nav,.marin-workbench .journey{background:#eae0d0}
+ .marin-workbench .baseline-point,.marin-workbench .brief-context>div{background:var(--marin-inset)}
+ .marin-workbench .field input,.marin-workbench .field select,.marin-workbench .field textarea,.marin-survey .field input,.marin-survey .field select,.marin-survey .field textarea{background:var(--marin-input)}
+}
+.intake-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.journey-choice{display:flex;flex-direction:column;gap:6px;text-align:left;text-decoration:none;color:#17343f;background:var(--marin-surface);border:1px solid var(--marin-line);border-radius:7px;padding:14px;font:inherit;min-width:0}
+.journey-choice strong{font-size:14px}.journey-choice span{font-size:12px;color:#52676e}.journey-choice:hover{background:#e5dac7}
+.journey-secondary{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:12px;color:#356771}
+@media(max-width:550px){.intake-choices{grid-template-columns:1fr}}
+@media print{body{background:white!important;background-image:none!important}}
+
+.field-suggestion{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;margin-top:6px;font-size:11px;color:#52676e}.field-suggestion .use-suggestion{font:inherit;font-weight:650;color:#17343f;background:#f0e9d8;border:1px solid #c5b697;border-radius:4px;padding:4px 9px;cursor:pointer}.field-suggestion .use-suggestion:hover{background:#e9dfc6}.field-suggestion details{flex-basis:100%;font-size:11px;overflow-wrap:anywhere}.field-suggestion details summary{cursor:pointer}.field-suggestion details p{margin:4px 0}.field input::placeholder{color:#747f7d;opacity:1}
+
+/* Aged linen edition: reserve bright highlights for focus and legible text, not large surfaces. */
+@media screen{
+ :root:has(body.marin-entry),:root:has(body.marin-workspace),:root:has(body.marin-survey),:root:has(body.marin-workbench){background:var(--marin-paper)}
+ body.marin-entry,body.marin-workspace,body.marin-survey,body.marin-workbench{--muted:var(--marin-muted)}
+ .marin-entry .arrival{background:var(--marin-surface);border-color:var(--marin-line)}
+ .marin-entry .access{--line:var(--marin-line)}
+ .marin-entry .secondary,.marin-workspace .tool:not(.featured) .action,.marin-workbench .btn-dark,.marin-survey button:not(.primary){background:var(--marin-input);border-color:#a79b88}
+ .marin-entry .secondary:hover,.marin-workspace .tool:not(.featured) .action:hover,.marin-workbench .btn-dark:hover,.marin-survey button:not(.primary):hover{background:#dfd2bb}
+ .marin-workbench .executive-brief,.marin-workbench .customer-files-dialog,.marin-workbench .csv-map-dialog{background:var(--marin-surface)}
+ .marin-workbench .outlook-editor,.marin-workbench .reveal-submetric,.marin-workbench .present-driver,.marin-survey .reference-detail,.marin-workbench .outlook-table thead,.marin-workspace .tool:not(.featured) .tool-illustration{background:var(--marin-inset)}
+ .marin-workbench .outlook-table td:last-child{background:#e3d5bc}
+ .marin-workbench .stage-actions select,.marin-workbench .baseline-point .edit-baseline,.marin-workbench .edit-assumptions{background:var(--marin-input);border-color:#a79b88}
+ .marin-workbench .field input,.marin-workbench .field textarea,.marin-workbench .field select,.marin-survey .field input,.marin-survey .field select,.marin-survey .field textarea{border-color:#8e806b}
+ .field input::placeholder{color:#5e6a66}
+ .marin-workbench .field-suggestion,.marin-workbench .stage-actions label,.journey-choice span,.marin-survey .hint,.marin-workspace .edition,.marin-entry .site-footer{color:var(--marin-muted)}
+}
+
+/* Approved Marine & Champagne edition. Screen-only finish; retain the layout,
+   form behavior, model semantics and print treatment established previously. */
+@media screen{
+ :root{
+  --marin-paper:#e5ded2;
+  --marin-surface:#faf7f0;
+  --marin-line:#c9bfb0;
+  --marin-input:#fffdf9;
+  --marin-inset:#e1e9eb;
+  --marin-muted:#405963;
+  --marin-ink:#102b36;
+  --marin-toolbar:#073748;
+  --marin-toolbar-deep:#062b3a;
+  --marin-champagne:#f3d38e;
+  --marin-raised:0 2px 5px #102b3614,0 9px 22px #102b3610;
+  --marin-tile:0 1px 2px #102b3615,0 3px 7px #102b360c;
+ }
+ body.marin-entry,body.marin-workspace,body.marin-survey,body.marin-workbench{
+  background-color:var(--marin-paper);
+  background-image:radial-gradient(ellipse at 18% 0%,#fff9ee80,transparent 64%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23776b57' opacity='.055' filter='url(%23g)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+ }
+ /* Full-width marine toolbar, with a gold keyline that does not change geometry. */
+ .marin-workbench .top,.marin-survey .masthead,.marin-workspace header>.masthead{
+  background:linear-gradient(138deg,#062b3a 0%,#073748 54%,#0b4c5b 54.2%,#073748 78%,#062b3a 100%);
+  color:#fffaf0;border-bottom-color:#b99751;
+  box-shadow:inset 0 -3px #cba558,0 3px 9px #102b3624;
+ }
+ .marin-workbench .top .marin-lockup,.marin-workbench .top .brand-product,
+ .marin-survey .masthead .marin-lockup,.marin-survey .masthead .wordmark,
+ .marin-workspace .masthead .marin-lockup{color:#fffaf0}
+ .marin-workbench .top .brand-sub,.marin-survey .masthead .local-note,
+ .marin-workspace .masthead .edition{color:#eadcc0}
+ .marin-workbench .top .mark,.marin-survey .masthead .mark,.marin-workspace .masthead .mark{color:#f3d38e;border-color:#d9bb7a}
+ .marin-workbench .top .brand-divider,.marin-survey .masthead .marin-separator{background:#d0b47799}
+ .marin-survey .masthead .back-link,.marin-workspace .masthead a{color:#fffaf0}
+ .marin-workspace header{background:linear-gradient(180deg,#073748 0%,#073748 64px,transparent 64px)}
+ .marin-workspace .masthead .marin-vip{color:#f3d38e;border-color:#d9bb7a}
+ .marin-workbench .top .btn-dark{
+  color:#fffaf0;background:linear-gradient(180deg,#194d5c,#082e3c);
+  border-color:#8aaab1;box-shadow:inset 0 1px #ffffff1c,0 2px 4px #021c2760;
+  text-decoration:none;
+ }
+ .marin-workbench .top .btn-dark:hover{background:#255d6b;border-color:#f3d38e}
+ .marin-workbench .top #present{background:linear-gradient(180deg,#ffe6ad,#e6b75c);border-color:#f3d38e;color:#102b36;box-shadow:0 2px 5px #001b2b55}
+ .marin-workbench .top #present:hover{background:#ffe9bb}
+ .marin-workbench .top :focus-visible,.marin-survey .masthead :focus-visible,.marin-workspace .masthead :focus-visible{outline-color:#ffe6ad}
+ /* Menus stay light, with dark readable labels rather than inheriting toolbar colors. */
+ .marin-workbench .toolbar-menu-content{background:#fffdf9;color:#102b36;border-color:#c9bfb0;box-shadow:0 6px 22px #102b3638}
+ .marin-workbench .toolbar-menu-content .btn{background:#faf7f0;color:#102b36;border-color:#ded6c8}
+ .marin-workbench .toolbar-menu-content .btn:hover{background:#f4e2b8}
+ .marin-workbench .toolbar-menu-content :focus-visible{outline-color:#297a91}
+ .marin-workbench .journey{background:linear-gradient(180deg,#f7f1e5,#eee7da);border-bottom-color:#c9bfb0}
+ .marin-workbench .journey-inner::before{background:#9bb2b8}
+ .marin-workbench .journey-step[aria-current="step"] .journey-node{background:#075064;border-color:#c49b4b;box-shadow:0 0 0 2px #f1d28c55}
+ .marin-workbench .stage-intro h1{color:#073748}
+ /* Separate the stone canvas, elevated ivory cards, cool KPI tiles and near-white editable controls. */
+ .marin-workbench .card,.marin-workbench[data-stage="discover"] .side,
+ .marin-survey .form-card,.marin-survey .aside,.marin-workspace .tool{
+  background:var(--marin-surface);border-color:var(--marin-line);box-shadow:var(--marin-raised);
+ }
+ .marin-workbench[data-stage="discover"] .side>.card{box-shadow:none}
+ .marin-workbench .discover-panel-nav{background:#e8e1d5}
+ .marin-workbench .discover-switcher [role="tab"]{background:linear-gradient(180deg,#fffefb,#f1ece3);border-color:#d0c8bc;color:#102b36;box-shadow:var(--marin-tile)}
+ .marin-workbench .discover-switcher [role="tab"][aria-selected="true"]{background:linear-gradient(180deg,#fff0c8,#efd28f);border-color:#b78a35;color:#102b36;box-shadow:inset 0 -2px #b78a35,0 2px 5px #8e652528}
+ .marin-workbench .discover-switcher [role="tab"]:hover{border-color:#b78a35}
+ .marin-workbench .side [data-discover-panel]>.eyebrow{background:#073748;color:#f3d38e;padding-inline:8px;border-radius:5px 5px 0 0;margin-bottom:0}
+ .marin-workbench .side [data-discover-panel]>.eyebrow+h2{background:#073748;color:#fffaf0;padding-inline:8px;border-radius:0 0 5px 5px;margin-top:0}
+ .marin-workbench .baseline-stage>.eyebrow,.marin-workbench .validation-stage>.eyebrow,.marin-workbench .reveal-stage>.eyebrow{background:#f4e5c5;color:#624317;padding-inline:6px;border-radius:4px}
+ .marin-workbench .baseline-point,.marin-workbench .brief-context>div,.marin-workbench .reveal-submetric,
+ .marin-workbench .present-driver,.marin-workbench .stat:not(.feature),.marin-workbench .validation-box{
+  background:linear-gradient(145deg,#ecf1f2,#dfe8eb);border-color:#c3d4da;box-shadow:var(--marin-tile);
+ }
+ .marin-workbench .baseline-point strong,.marin-workbench .brief-context strong{color:#073748}
+ .marin-workbench .baseline-point .baseline-source{color:#405963}
+ .marin-workbench .baseline-point .edit-baseline,.marin-workbench .edit-assumptions,
+ .marin-workbench .stage-actions select,.marin-workbench .btn-dark:not(.top .btn-dark){
+  background:#fffdf9;color:#102b36;border-color:#b6ab98;box-shadow:var(--marin-tile)
+ }
+ .marin-workbench .field input,.marin-workbench .field textarea,.marin-workbench .field select,
+ .marin-survey .field input,.marin-survey .field select,.marin-survey .field textarea,
+ .marin-survey #survey-notes{
+  background:#fffdf9;color:#102b36;border-color:#8a9391;box-shadow:inset 0 1px 2px #102b360a
+ }
+ .marin-workbench .field input:focus,.marin-workbench .field textarea:focus,.marin-workbench .field select:focus,
+ .marin-survey .field input:focus,.marin-survey .field textarea:focus,.marin-survey .field select:focus{
+  border-color:#1e7186;outline-color:#297a91
+ }
+ .marin-workbench #weighted-pipeline-fields>.field{background:#f0ebe1;border-radius:6px;box-shadow:0 0 0 5px #f0ebe1}
+ .marin-workbench .warnings{background:#fff1d3;border-color:#d6ae62;color:#654218;box-shadow:var(--marin-tile)}
+ .marin-workbench .btn-primary,.marin-survey button.primary,.marin-workspace .featured .action{background:linear-gradient(180deg,#0d5163,#073748);color:#fffaf0;border-color:#073748;box-shadow:0 2px 5px #102b3622}
+ .marin-workbench .btn-primary:hover,.marin-survey button.primary:hover,.marin-workspace .featured .action:hover{background:#1a6171}
+ .marin-survey .reference-detail,.marin-survey .review-section,.marin-workbench .outlook-editor{background:#edf1f1;border-color:#c3d4da}
+ .marin-survey .intro,.marin-workspace .welcome,.marin-workbench .reveal-primary{background:linear-gradient(138deg,#062b3a,#0a4959);box-shadow:var(--marin-raised)}
+ .marin-entry .arrival{box-shadow:var(--marin-raised)}
+ .marin-entry .access{background:#faf7f0}
+ .marin-entry .hero,.marin-entry .exhibit{background:#073748}
+ .marin-entry .masthead .mark{color:#94702c;border-color:#b99751}
+ .marin-entry .secondary,.marin-workspace .tool:not(.featured) .action,.marin-survey button:not(.primary){background:#fffdf9;border-color:#b6ab98;box-shadow:var(--marin-tile)}
+ .marin-entry .primary{background:linear-gradient(180deg,#0d5163,#073748);box-shadow:var(--marin-tile)}
+}

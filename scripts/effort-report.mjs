@@ -38,10 +38,18 @@ export function summarizeEffort(ledger){
     byMethod[row.method]=(byMethod[row.method]??0)+row.hours;
     byPhase[row.phase]=(byPhase[row.phase]??0)+row.hours;
   }
+  const pending=ledger.unmeasured??[];
+  if(!Array.isArray(pending))throw Error("Invalid unmeasured work register");
+  for(const row of pending){
+    if(!row||!row.id||ids.has(row.id)||Object.hasOwn(row,"hours")||typeof row.phase!=="string"||!row.phase.trim()||typeof row.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(row.date)||typeof row.reference!=="string"||!row.reference.startsWith("https://github.com/")||typeof row.notes!=="string"||!row.notes.trim())throw Error("Invalid or duplicate unmeasured work item");
+    ids.add(row.id);
+  }
   const mapRound=entries=>Object.fromEntries(
     Object.entries(entries).map(([key,value])=>[key,round(value)]));
   return {
     entryCount:ledger.entries.length,
+    unmeasuredCount:pending.length,
+    unmeasuredWork:pending.map(({id,date,phase,reference})=>({id,date,phase,reference})),
     totalTrackedHours:round(estimated),
     provisionalHours:round(estimated-confirmed-excluded),
     ownerConfirmedHours:round(confirmed),
@@ -64,6 +72,8 @@ async function main(){
     console.log("Unreviewed: "+output.provisionalHours.toFixed(2)+" hours");
     console.log("Owner-confirmed: "+output.ownerConfirmedHours.toFixed(2)+" hours");
     console.log("Excluded: "+output.excludedHours.toFixed(2)+" hours");
+    console.log("Work phases awaiting duration reconciliation: "+output.unmeasuredCount);
+    for(const row of output.unmeasuredWork)console.log("  "+row.date+": "+row.phase);
     console.log("By estimation method:");
     for(const [kind,hours] of Object.entries(output.byMethod))
       console.log("  "+kind+": "+hours.toFixed(2)+" h");

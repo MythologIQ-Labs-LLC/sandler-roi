@@ -1,0 +1,92 @@
+.pilot-shell{min-height:100vh;max-width:1150px;margin:auto;padding:clamp(16px,4vw,52px);display:grid;grid-template-columns:1.1fr 1fr;align-content:center}.pilot-welcome,.pilot-access{padding:clamp(26px,5vw,60px);min-width:0}.pilot-welcome{background:#102b36;color:#eee5d5;border-radius:10px 0 0 10px}.pilot-brand{letter-spacing:.15em;font-size:24px;font-weight:650}.pilot-brand small{display:block;color:#d6bf8c;font-size:11px;letter-spacing:.08em;margin-top:5px}.pilot-welcome h1{font-size:clamp(32px,4vw,48px);line-height:1.15;margin-top:48px}.pilot-welcome p{color:#c9d9d7}.pilot-access{background:#eee5d5;border:1px solid #cbbda7;border-left:0;border-radius:0 10px 10px 0;color:#17343f}.pilot-access h2{font-size:32px;line-height:1.15;margin:14px 0}.pilot-access>p{color:#465b62}.pilot-access form{display:grid;gap:10px;margin:26px 0}.pilot-access label{font-size:13px;font-weight:650}.pilot-access input{font:inherit;min-width:0;padding:12px;background:#f2eadc;color:#17343f;border:1px solid #8e806b;border-radius:5px}.pilot-access button{font:inherit;font-weight:650;padding:13px;margin-top:9px;background:#102b36;color:#eee5d5;border:1px solid #102b36;border-radius:5px;cursor:pointer}.pilot-back{display:inline-block;margin-top:16px;color:#356771;font-size:14px}.pilot-access :focus-visible{outline:3px solid #297a91;outline-offset:3px}@media(max-width:650px){.pilot-shell{grid-template-columns:1fr}.pilot-welcome{border-radius:8px 8px 0 0}.pilot-welcome h1{margin:24px 0 14px}.pilot-access{border-left:1px solid #cbbda7;border-radius:0 0 8px 8px}}
+/* Visible first-step advisor login; credentials go only to the server. */
+.arrival-login{display:grid;gap:8px;margin:0 0 18px}.arrival-login label{font-size:13px;font-weight:650;color:#17343f}.arrival-login input{width:100%;min-width:0;font:inherit;padding:10px 12px;border:1px solid #8e806b;border-radius:5px;background:#f2eadc;color:#17343f}.arrival-login button{width:100%;margin-top:5px;border:0;font-family:inherit;cursor:pointer}.arrival-login :focus-visible{outline:3px solid #297a91;outline-offset:3px}.arrival-discovery{border-top:1px solid #cbbda7;padding-top:14px}.arrival-discovery strong{font-size:14px}.arrival-discovery p{font-size:13px;color:#465b62;margin:2px 0 0}.marin-entry .access-content>p{margin-bottom:16px}.marin-entry .access-details{margin-top:16px;padding-top:10px}.marin-entry .access-foot{margin-top:16px}.marin-entry .access-content #enter-workspace{justify-content:space-between}.marin-entry .access:has(.arrival-login){padding-block:clamp(18px,3vh,36px)}@media(max-width:520px){.arrival-login input{font-size:16px}.marin-entry .access-content>p{margin:10px 0 14px}}
+
+/* Hosted welcome: viewport-driven composition. Intrinsic minimums are retained
+   so small or zoomed displays never lose access to controls. No forced clipping. */
+.release-arrival .site{min-height:100dvh;max-width:none;max-inline-size:1800px;padding-inline:clamp(12px,3vw,48px)}
+.release-arrival .masthead{padding-block:clamp(10px,2.1dvh,24px)}
+.release-arrival .site-footer{padding-block:clamp(8px,1.4dvh,16px)}
+.release-arrival .arrival{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);grid-template-areas:"hero access" "exhibit access";grid-template-rows:auto minmax(min-content,1fr);align-content:stretch;flex:1 0 auto}
+.release-arrival .hero{padding:clamp(20px,4dvh,48px) clamp(20px,3.5vw,52px) clamp(12px,2dvh,24px)}
+.release-arrival .hero h1{font-size:clamp(30px,min(4.1vw,6.1dvh),60px)}
+.release-arrival .hero p{font-size:clamp(14px,1.85dvh,17px);margin-top:clamp(8px,1.6dvh,18px)}
+.release-arrival .exhibit{padding:8px clamp(20px,3.5vw,52px) clamp(16px,3dvh,40px)}
+.release-arrival .exhibit-top{padding-top:clamp(8px,1.5dvh,18px)}
+.release-arrival .exhibit-value{margin:clamp(6px,1dvh,12px) 0 clamp(8px,1.5dvh,16px)}
+.release-arrival .exhibit-value strong{font-size:clamp(30px,min(3.5vw,5.2dvh),48px)}
+.release-arrival .reserve-art{gap:clamp(6px,1.4dvh,14px)}
+.release-arrival .exhibit-note{margin-top:8px}
+.release-arrival .access:has(.arrival-login){padding:clamp(16px,3dvh,36px) clamp(20px,3.5vw,54px)}
+.release-arrival .access-content{max-width:460px}
+.release-arrival .access-label{margin-bottom:6px}
+.release-arrival .access h2{font-size:clamp(30px,min(3.4vw,5dvh),48px)}
+.release-arrival .access-content>p{margin:8px 0 14px;font-size:clamp(14px,1.8dvh,16px)}
+.release-arrival .arrival-login{gap:5px;margin-bottom:14px}
+.release-arrival .arrival-login input{padding:8px 12px;min-height:40px}
+.release-arrival .arrival-login button,.release-arrival #enter-workspace{min-height:44px;padding:10px 14px}
+.release-arrival .arrival-discovery{padding-top:10px}
+.release-arrival #enter-workspace{margin-top:8px}
+.release-arrival .access-foot{margin-top:12px;padding-top:10px}
+.release-arrival .arrival-data{border-top:1px solid var(--marin-line);margin-top:12px;padding-top:4px}
+.release-arrival .data-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:4px 0;color:var(--marin-ink);font:inherit;font-size:13px;font-weight:650;background:none;border:0;text-align:left;cursor:pointer}
+.release-arrival #access-data-panel{width:min(440px,calc(100% - 32px));max-height:none;box-sizing:border-box;padding:20px;border:1px solid var(--marin-line);border-radius:10px;color:var(--marin-ink);background:var(--marin-surface);box-shadow:0 12px 42px #102b3640;inset:0;margin:auto;overflow-wrap:anywhere}
+.release-arrival #access-data-panel::backdrop{background:#102b3655}
+.release-arrival .data-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.release-arrival .data-heading h3{font-size:16px;margin:0}
+.release-arrival .data-heading button{font:inherit;font-size:13px;min-height:40px;padding:6px 10px;border:1px solid #a79b88;border-radius:5px;background:var(--marin-input);cursor:pointer}
+.release-arrival #access-data-panel p{font-size:14px;line-height:1.5;margin:10px 0 0}
+.release-arrival .arrival-tabs{display:none}
+@media(max-width:900px),(max-height:620px) and (max-width:1150px){
+ .release-arrival .arrival-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 0 8px;position:relative}
+ .release-arrival .arrival-tabs input{position:absolute;inline-size:1px;block-size:1px;opacity:0}
+ .release-arrival .arrival-tabs label{display:grid;place-items:center;padding:8px 6px;min-height:40px;border-radius:5px;border:1px solid var(--marin-line);font-size:13px;font-weight:650;text-align:center;cursor:pointer}
+ .release-arrival .arrival-tabs input:checked+label{background:var(--marin-marine);color:white;border-color:var(--marin-marine)}
+ .release-arrival .arrival-tabs input:focus-visible+label{outline:3px solid #297a91;outline-offset:2px}
+ .release-arrival .arrival{grid-template-columns:minmax(0,1fr);grid-template-areas:"access";grid-template-rows:minmax(min-content,1fr)}
+ .release-arrival .hero,.release-arrival .exhibit{display:none}
+ .release-arrival .access-content{margin:auto;max-width:460px}
+ .release-arrival:has(#arrival-example:checked) .arrival{grid-template-areas:"hero" "exhibit";grid-template-rows:auto minmax(min-content,1fr)}
+ .release-arrival:has(#arrival-example:checked) .access{display:none}
+ .release-arrival:has(#arrival-example:checked) .hero,.release-arrival:has(#arrival-example:checked) .exhibit{display:flex;flex-direction:column}
+ .release-arrival .hero h1{max-width:20ch}
+ .release-arrival .exhibit-value{flex-direction:row}
+}
+@media(max-height:700px){
+ .release-arrival .masthead{padding-block:6px}.release-arrival .site-footer{padding-block:5px}
+ .release-arrival .access:has(.arrival-login){padding-block:12px}
+ .release-arrival .access-content>p{margin:4px 0 8px}
+ .release-arrival .arrival-login{margin-bottom:8px;gap:3px}
+ .release-arrival .access-foot{display:none}
+ .release-arrival .arrival-data{margin-top:6px}
+ .release-arrival .arrival-discovery{padding-top:6px}
+}
+@media(max-width:520px){.release-arrival .access h2{font-size:32px}.release-arrival .arrival-login input{font-size:16px}.release-arrival .exhibit-value{flex-wrap:wrap}.release-arrival .site-footer{font-size:10px}}
+
+/* Compact phone: reserve touch targets; reclaim only decorative spacing and duplicated copy. */
+@media(max-width:520px) and (max-height:700px){
+ .release-arrival .arrival-tabs{padding-bottom:5px}
+ .release-arrival .access:has(.arrival-login){padding:10px 16px}
+ .release-arrival .access-label{margin-bottom:3px}
+ .release-arrival .access h2{font-size:28px}
+ .release-arrival .access-content>p{font-size:13px;line-height:1.4;margin:4px 0 8px}
+ .release-arrival .arrival-discovery{padding-top:5px}
+ .release-arrival .arrival-discovery p{display:inline;margin-left:4px}
+ .release-arrival .arrival-discovery strong{font-size:13px}
+ .release-arrival .arrival-login input{padding-block:6px;min-height:40px}
+ .release-arrival .arrival-login button{margin-top:3px}
+ .release-arrival .arrival-data{padding-top:0;margin-top:6px}
+ .release-arrival .hero{padding:16px 20px 10px}
+ .release-arrival .hero h1{font-size:28px}
+ .release-arrival .hero p{font-size:13px;line-height:1.4}
+ .release-arrival .exhibit{padding:6px 20px 16px}
+ .release-arrival .exhibit-value{gap:5px;margin:6px 0 10px}
+ .release-arrival .exhibit-value strong{font-size:30px}
+}
+
+@media screen{
+ .arrival-login input,.pilot-access input{background:#fffdf9;border-color:#8a9391;box-shadow:inset 0 1px 2px #102b360a}
+ .pilot-access{background:#faf7f0;border-color:#c9bfb0;box-shadow:var(--marin-raised)}
+ .pilot-welcome{background:linear-gradient(138deg,#062b3a,#0b4c5b);box-shadow:var(--marin-raised)}
+ .pilot-access button,.arrival-login button{background:linear-gradient(180deg,#0d5163,#073748);box-shadow:var(--marin-tile)}
+}

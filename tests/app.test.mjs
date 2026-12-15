@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 
 test("representative UI integration: cost scope, sourcing, export and legacy import", async t=>{
-  const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+  const html=await readFile(new URL("../workbench.html",import.meta.url),"utf8");
   const elements=new Map(),downloads=[],urls=new Map();
   function createNode(tag){
     const n={tag,children:[],listeners:{},attributes:{},dataset:{},style:{},value:"",
@@ -351,7 +351,7 @@ test("representative UI integration: cost scope, sourcing, export and legacy imp
     await t.test("model assumptions are organized by sales value driver",async()=>{
       await steps[1].trigger("click");
       const groups=elements.get("assumptions").children;
-      assert.equal(groups.length,5);
+      assert.equal(groups.length,7);
       assert.ok(groups.every(group=>group.tag==="fieldset"));
     });
     await t.test("comparison contains three fully labeled scenario rows",async()=>{
@@ -373,6 +373,46 @@ test("representative UI integration: cost scope, sourcing, export and legacy imp
       assert.equal(elements.get("present").textContent,"Exit presentation");
       await elements.get("present").trigger("click");
       assert.equal(document.body.dataset.stage,"compare");
+    });
+    await t.test("quick mode preserves comprehensive assumptions and saves mode",async()=>{
+      const mode=elements.get("model-mode");
+      const prior=elements.get("benefit").textContent;
+      const before=elements.get("field-pricePoints").value;
+      mode.value="quick";await mode.trigger("change");
+      assert.equal(document.body.dataset.modelMode,"quick");
+      assert.equal(elements.get("levers").children.length,0);
+      assert.match(elements.get("report-mode").textContent,/Quick business case/);
+      await elements.get("export-json").trigger("click");
+      const saved=JSON.parse(await downloads.at(-1).blob.text());
+      assert.equal(saved.modelMode,"quick");assert.equal(saved.active.pricing,true);
+      assert.equal(saved.scenarios[saved.selected].pricePoints,Number(before));
+      assert.equal(saved.calculated.parts.pricing.status,"excluded");
+      mode.value="comprehensive";await mode.trigger("change");
+      assert.equal(document.body.dataset.modelMode,"comprehensive");
+      assert.equal(elements.get("benefit").textContent,prior);
+      assert.equal(elements.get("field-pricePoints").value,before);
+      const file=elements.get("import-file");
+      file.files=[{size:1024,text:async()=>JSON.stringify(saved)}];
+      await file.trigger("change",{target:file});
+      assert.equal(document.body.dataset.modelMode,"quick");
+      mode.value="comprehensive";await mode.trigger("change");
+    });
+    await t.test("partial saved case stays unknown instead of using example values",async()=>{
+      const file=elements.get("import-file");
+      file.files=[{size:1024,text:async()=>JSON.stringify({schema:"sandler-roi/3",inputs:{prospect:"Partial case"},scenarios:{},active:{},selected:"expected"})}];
+      await file.trigger("change",{target:file});
+      assert.equal(elements.get("field-annualProposals").value,"");
+      assert.equal(elements.get("field-monthlyFee").value,"");
+      assert.equal(elements.get("field-winPoints").value,"");
+      await elements.get("reset").trigger("click");
+    });
+    await t.test("manual entry clears example inputs and assumptions",async()=>{
+      await elements.get("start-manual").trigger("click");assert.equal(document.body.dataset.modelMode,"quick");
+      assert.match(elements.get("intake-path-label").textContent,/Manual entry/);
+      await elements.get("export-json").trigger("click");const s=JSON.parse(await downloads.at(-1).blob.text());
+      assert.equal(s.inputs.annualProposals,"");assert.equal(s.inputs.monthlyFee,"");assert.equal(s.calculated.complete,false);
+      for(const scenario of Object.values(s.scenarios))for(const [k,v] of Object.entries(scenario))if(k!=="label")assert.equal(v,"");
+      await elements.get("reset").trigger("click");assert.match(elements.get("intake-path-label").textContent,/Example/);
     });
     await t.test("print action opens the customer-facing presentation step",async()=>{
       await steps[1].trigger("click");

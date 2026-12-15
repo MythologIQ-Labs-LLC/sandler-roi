@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {authorize,maySuspend} from "../netlify/lib/access-policy.mjs";
+const now=1000000,identity={verified:true,userId:"admin",sessionActive:true,expiresAt:now+1000,accountStatus:"active",role:"admin",aal:"aal2",mfaAt:now-1000};
+const run=(over={},action="admin:invite",extra={})=>authorize({identity:{...identity,...over},action,now,origin:"https://example.test",expectedOrigin:"https://example.test",...extra});
+test("anonymous, unverified and revoked denied",()=>{assert.equal(authorize({action:"workspace"}).status,401);for(const x of [{verified:false},{sessionActive:false},{expiresAt:now}])assert.equal(run(x).status,401);});
+test("client cannot administer",()=>{assert.equal(run({role:"client"},"workspace").allowed,true);assert.equal(run({role:"client"}).status,403);});
+test("inactive and unknown roles denied",()=>{assert.equal(run({accountStatus:"suspended"},"workspace").status,403);assert.equal(run({role:"owner"},"workspace").status,403);});
+test("fresh administrator MFA required",()=>{for(const x of [{aal:"aal1"},{mfaAt:now-900001},{mfaAt:now+1}])assert.equal(run(x).status,403);assert.equal(run().allowed,true);});
+test("mutation origin and action allowlist",()=>{assert.equal(run({},"admin:invite",{origin:"https://bad.test"}).status,403);assert.equal(run({},"admin:invite",{expectedOrigin:null}).status,403);assert.equal(run({},"admin:promote").status,403);});
+test("cannot suspend self or administrators",()=>{assert.equal(maySuspend(identity,{role:"admin",userId:"other"}),false);assert.equal(maySuspend(identity,{role:"client",userId:"admin"}),false);assert.equal(maySuspend(identity,{role:"client",userId:"client"}),true);});

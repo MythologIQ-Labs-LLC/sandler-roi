@@ -1,6 +1,6 @@
 {
   "schema": "sandler-roi/effort-ledger/1",
-  "updated_on": "2026-11-24",
+  "updated_on": "2026-12-14",
   "purpose": "Provisional estimate of active human-directed, AI-assisted build/refinement effort. Not a timer, time sheet, invoice or approval of billable hours.",
   "reporting_unit": "hours",
   "entries": [
@@ -146,6 +146,71 @@
       "approval": "unreviewed",
       "reference": "https://github.com/MythologIQ-Labs-LLC/sandler-roi/tree/fix/feedback-adversarial-hardening-20261124",
       "notes": "Small provisional AI-assisted active review and implementation estimate, not measured human labor. Tests, remote CI runtime, waiting and overlapping effort excluded; owner review required before treating as billable."
+    }
+  ],
+  "unmeasured": [
+    {
+      "id": "roi-unmeasured-renewal",
+      "date": "2026-12-02",
+      "phase": "Renewal modeling, evidence and driver controls",
+      "reference": "https://github.com/MythologIQ-Labs-LLC/sandler-roi/commit/15e0877026f62669eef937b4b3e02a2c2c89708d",
+      "notes": "Implementation/review evidence exists; no reliable human active-duration measurement. Reconcile separately; do not count CI, model runtime or elapsed commit timestamps."
+    },
+    {
+      "id": "roi-unmeasured-consolidation",
+      "date": "2026-12-14",
+      "phase": "Consolidation and proposal sensitivity",
+      "reference": "https://github.com/MythologIQ-Labs-LLC/sandler-roi/commit/b8818997edc5457f8af397437dc6db4dda560327",
+      "notes": "Implementation/review evidence exists; no reliable human active-duration measurement. Reconcile separately; do not count CI, model runtime or elapsed commit timestamps."
+    },
+    {
+      "id": "roi-unmeasured-identity",
+      "date": "2026-12-14",
+      "phase": "Executive design, brand integration and pilot build",
+      "reference": "https://github.com/MythologIQ-Labs-LLC/sandler-roi/commit/1932e7905b451217bf9a5a5e2a63093278fbe33f",
+      "notes": "Implementation/review evidence exists; no reliable human active-duration measurement. Reconcile separately; do not count CI, model runtime or elapsed commit timestamps."
+    },
+    {
+      "id": "roi-unmeasured-business-case",
+      "date": "2026-12-14",
+      "phase": "Two-year outlook, quick mode, pipeline, quota and estimate evidence",
+      "reference": "https://github.com/MythologIQ-Labs-LLC/sandler-roi/commit/da6d5826c451610602a71b69f9cc4232f026d854",
+      "notes": "Implementation/review evidence exists; no reliable human active-duration measurement. Reconcile separately; do not count CI, model runtime or elapsed commit timestamps."
+    },
+    {
+      "id": "roi-unmeasured-preview",
+      "date": "2026-12-14",
+      "phase": "Netlify preview and browser qualification remediation",
+      "reference": "https://github.com/MythologIQ-Labs-LLC/sandler-roi/commit/34c4660cd3b5728dfa4be4c49fcbbbc02eccc98e",
+      "notes": "Implementation/review evidence exists; no reliable human active-duration measurement. Reconcile separately; do not count CI, model runtime or elapsed commit timestamps."
+    },
+    {
+      "id": "roi-unmeasured-journeys",
+      "date": "2026-12-14",
+      "phase": "Guided intake, reference suggestions and visual refinements",
+      "reference": "https://github.com/MythologIQ-Labs-LLC/sandler-roi/commit/04c5cb5fb64b5579e1ee1d47fc31b14e46c18cc9",
+      "notes": "Implementation/review evidence exists; no reliable human active-duration measurement. Reconcile separately; do not count CI, model runtime or elapsed commit timestamps."
+    },
+    {
+      "id": "roi-unmeasured-access",
+      "date": "2026-12-14",
+      "phase": "Portal access design and single-account pilot implementation",
+      "reference": "https://github.com/MythologIQ-Labs-LLC/sandler-roi/issues/18",
+      "notes": "Implementation/review evidence exists; no reliable human active-duration measurement. Reconcile separately; do not count CI, model runtime or elapsed commit timestamps."
+    },
+    {
+      "id": "roi-unmeasured-inbox",
+      "date": "2026-12-14",
+      "phase": "Secure discovery submission, inbox and handoff implementation",
+      "reference": "https://github.com/MythologIQ-Labs-LLC/sandler-roi/pull/20",
+      "notes": "Implementation evidence; active human duration not yet supplied. Do not count autonomous execution or CI as labor."
+    },
+    {
+      "id": "roi-unmeasured-phase1-qualification",
+      "date": "2026-12-15",
+      "phase": "Phase 1 hosted login remediation and welcome layout stabilization",
+      "reference": "https://github.com/MythologIQ-Labs-LLC/sandler-roi/pull/20",
+      "notes": "Active human duration not measured. Do not include autonomous execution or CI time in billed labor."
     }
   ]
 }

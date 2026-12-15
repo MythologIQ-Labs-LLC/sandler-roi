@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {DEFAULT_INPUTS,SCENARIOS,calculate,calculateWeightedPipeline,parseValue} from "../src/roi.mjs";
+const input={...DEFAULT_INPUTS,pipelineStage10:100000,pipelineStage30:80000,pipelineStage60:60000,pipelineStage85:40000,quotaAttainmentPct:50};
+test("John's fixed aggregate stage weights",()=>{const r=calculateWeightedPipeline(input);assert.equal(r.complete,true);assert.equal(r.total,280000);assert.equal(r.weighted,104000);assert.equal(r.includesInRoi,false);});
+test("unknown stage is not zero",()=>{const r=calculateWeightedPipeline({...input,pipelineStage30:""});assert.equal(r.complete,false);assert.equal(r.total,null);assert.equal(r.weighted,null);assert.equal(r.rows[1].weighted,null);});
+test("explicit zero stages produce zero totals",()=>{const r=calculateWeightedPipeline({pipelineStage10:0,pipelineStage30:0,pipelineStage60:0,pipelineStage85:0});assert.equal(r.complete,true);assert.equal(r.weighted,0);});
+test("invalid stage inputs are rejected",()=>{for(const v of [-1,true,"bad",1e15])assert.equal(calculateWeightedPipeline({...input,pipelineStage85:v}).complete,false);});
+test("quota bounds and no financial addition",()=>{assert.equal(parseValue(100,"quotaAttainmentPct").value,100);assert.equal(parseValue(101,"quotaAttainmentPct").value,null);assert.equal(parseValue("","quotaAttainmentPct").value,null);assert.equal(calculate(input,SCENARIOS.expected).benefit,199400);});
+test("all original totals preserved",()=>{for(const [key,value] of Object.entries({conservative:58200,expected:199400,upside:452120}))assert.equal(calculate(input,SCENARIOS[key]).benefit,value);});
