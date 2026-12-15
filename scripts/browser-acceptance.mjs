@@ -1,5 +1,6 @@
 import {spawn,spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
 import {mkdir,mkdtemp,readFile,readdir,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve,dirname} from 'node:path';
@@ -16,7 +17,7 @@ const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-dev-shm-u
  '--disable-gpu','--no-first-run','--no-default-browser-check',
  '--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream',
  '--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
-let ws;
+let ws,releaseServer;
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function until(fn,description,attempts=120){
  let last;
@@ -547,7 +548,39 @@ try{
    'document.getElementById("feedback-toggle")?.hidden===true'),"feedback hidden without development URL");
  assert.equal(hiddenByDefault,true);
 
- // Branded arrival and functional tool navigation; never a local credential form.
+ // Test the generated Netlify release document, not the credential-free static demo.
+ const releaseBuild=spawnSync(process.execPath,['scripts/build-netlify.mjs'],{cwd:root,encoding:'utf8'});
+ assert.equal(releaseBuild.status,0,releaseBuild.stderr);
+ const releaseAssets=new Map([['/','index.html'],['/src/marin-entry.css','src/marin-entry.css'],['/src/marin-executive.css','src/marin-executive.css'],['/src/pilot-login.css','src/pilot-login.css']]);
+ releaseServer=createServer(async(req,res)=>{
+  const path=releaseAssets.get(req.url);
+  if(req.method!=='GET'||!path){res.writeHead(404);res.end();return;}
+  try{const data=await readFile(join(root,'dist',path));res.writeHead(200,{'Content-Type':path.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(data);}
+  catch{res.writeHead(500);res.end();}
+ });
+ await new Promise((resolve,reject)=>{releaseServer.once('error',reject);releaseServer.listen(0,'127.0.0.1',resolve);});
+ const releaseUrl='http://127.0.0.1:'+releaseServer.address().port+'/';
+ const releaseGeometry=()=>evaluate('(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y+scrollY,r.width,r.height].map(x=>Math.round(x*100)/100)};return {hero:rect(".hero"),exhibit:rect(".exhibit"),login:rect(".arrival-login"),survey:rect("#enter-workspace"),details:rect(".access-details"),footer:rect(".site-footer"),height:document.documentElement.scrollHeight,width:document.documentElement.scrollWidth}})()');
+ for(const [width,height] of [[1440,900],[1698,900],[1024,768],[390,844]]){
+  await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+  await command('Page.navigate',{url:releaseUrl});
+  await until(()=>evaluate('document.readyState==="complete"&&!!document.querySelector(".arrival-login")'),'Netlify release arrival loaded');
+  assert.equal(await evaluate('document.querySelector(".arrival-login").getAttribute("action")'),'/login');
+  const before=await releaseGeometry();
+  await evaluate('document.querySelector(".access-details summary").click()');
+  assert.equal(await evaluate('document.querySelector(".access-details").open'),true);
+  await sleep(50);
+  const after=await releaseGeometry();
+  assert.deepEqual(after,before,'Access details must not resize or move the release hero, exhibit or surrounding controls at '+width);
+  assert.ok(after.width<=width+2,'Release arrival overflow at '+width);
+  assert.ok(await evaluate('document.querySelector(".access-details p").getBoundingClientRect().height>0'),'Expanded disclosure content is visible');
+  const shot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+  await writeFile(join(output,'marin-release-disclosure-'+width+'.png'),Buffer.from(shot.data,'base64'));
+  await evaluate('document.querySelector(".access-details summary").click()');
+  await sleep(50);
+  assert.deepEqual(await releaseGeometry(),before,'Closing disclosure must preserve geometry at '+width);
+ }
+  // Branded arrival and functional tool navigation; never a local credential form.
  for(const width of [1440,390]){
   await command('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width===390});
   await command('Page.navigate',{url:'http://127.0.0.1:4174/'});
@@ -780,6 +813,7 @@ try{
  console.log('REAL BROWSER ACCEPTANCE PASS: Chromium rendered geometry, 4 tabs, desktop scroll budget, mobile overflow, Present nav.');
 }finally{
  if(ws&&ws.readyState===WebSocket.OPEN)ws.close();
+ if(releaseServer)await new Promise(resolve=>releaseServer.close(resolve));
  server.kill('SIGTERM');
  browser.kill('SIGTERM');
  // Chrome still writes its user profile while closing; await termination

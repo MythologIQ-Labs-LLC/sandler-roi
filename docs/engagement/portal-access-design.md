@@ -33,3 +33,7 @@ Phase 1 Netlify welcome document now contains the advisor username/password form
 ### December 15 hosted login configuration repair
 
 Observed three actual preview login POST responses with HTTP 503, before password verification. Netlify metadata confirms the secret is configured for Functions and deploy previews, and the current deploy was created after the variable update. Its actual value is masked, so neither length nor runtime availability can be established from the control plane. Use the documented Node serverless process.env accessor; Edge retains Netlify.env.get. Both now distinguish absent configuration from a secret outside the 20–256 UTF-8-byte requirement, without logging or echoing the value or actual length. No new environment variable, password rotation, weaker minimum, or access bypass. Hosted retest is required to determine whether runtime configuration is corrected.
+
+### Stable welcome layout
+
+Owner reported the left hero and financial exhibit resizing when Access and data handling opened. Reserve a fixed disclosure slot at all breakpoints, with disclosure-only overflow when text zoom requires it. Test the actual generated Netlify arrival in Chromium at 1440, 1698, 1024 and 390 pixel widths, asserting unchanged hero, exhibit, login, survey, disclosure and footer geometry and document height after opening and closing. No credential submission on the local test server.

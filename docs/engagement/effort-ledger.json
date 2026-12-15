@@ -204,6 +204,13 @@
       "phase": "Secure discovery submission, inbox and handoff implementation",
       "reference": "https://github.com/MythologIQ-Labs-LLC/sandler-roi/pull/20",
       "notes": "Implementation evidence; active human duration not yet supplied. Do not count autonomous execution or CI as labor."
+    },
+    {
+      "id": "roi-unmeasured-phase1-qualification",
+      "date": "2026-12-15",
+      "phase": "Phase 1 hosted login remediation and welcome layout stabilization",
+      "reference": "https://github.com/MythologIQ-Labs-LLC/sandler-roi/pull/20",
+      "notes": "Active human duration not measured. Do not include autonomous execution or CI time in billed labor."
     }
   ]
 }
