@@ -52,7 +52,7 @@
  .release-arrival .hero h1{max-width:20ch}
  .release-arrival .exhibit-value{flex-direction:row}
 }
-@media(max-height:620px){
+@media(max-height:700px){
  .release-arrival .masthead{padding-block:6px}.release-arrival .site-footer{padding-block:5px}
  .release-arrival .access:has(.arrival-login){padding-block:12px}
  .release-arrival .access-content>p{margin:4px 0 8px}
@@ -62,3 +62,24 @@
  .release-arrival .arrival-discovery{padding-top:6px}
 }
 @media(max-width:520px){.release-arrival .access h2{font-size:32px}.release-arrival .arrival-login input{font-size:16px}.release-arrival .exhibit-value{flex-wrap:wrap}.release-arrival .site-footer{font-size:10px}}
+
+/* Compact phone: reserve touch targets; reclaim only decorative spacing and duplicated copy. */
+@media(max-width:520px) and (max-height:700px){
+ .release-arrival .arrival-tabs{padding-bottom:5px}
+ .release-arrival .access:has(.arrival-login){padding:10px 16px}
+ .release-arrival .access-label{margin-bottom:3px}
+ .release-arrival .access h2{font-size:28px}
+ .release-arrival .access-content>p{font-size:13px;line-height:1.4;margin:4px 0 8px}
+ .release-arrival .arrival-discovery{padding-top:5px}
+ .release-arrival .arrival-discovery p{display:inline;margin-left:4px}
+ .release-arrival .arrival-discovery strong{font-size:13px}
+ .release-arrival .arrival-login input{padding-block:6px;min-height:40px}
+ .release-arrival .arrival-login button{margin-top:3px}
+ .release-arrival .arrival-data{padding-top:0;margin-top:6px}
+ .release-arrival .hero{padding:16px 20px 10px}
+ .release-arrival .hero h1{font-size:28px}
+ .release-arrival .hero p{font-size:13px;line-height:1.4}
+ .release-arrival .exhibit{padding:6px 20px 16px}
+ .release-arrival .exhibit-value{gap:5px;margin:6px 0 10px}
+ .release-arrival .exhibit-value strong{font-size:30px}
+}
