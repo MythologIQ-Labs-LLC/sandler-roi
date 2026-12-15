@@ -146,3 +146,104 @@ body[data-model-mode="quick"] .comprehensive-only,body[data-model-mode="quick"] 
  .field input::placeholder{color:#5e6a66}
  .marin-workbench .field-suggestion,.marin-workbench .stage-actions label,.journey-choice span,.marin-survey .hint,.marin-workspace .edition,.marin-entry .site-footer{color:var(--marin-muted)}
 }
+
+/* Approved Marine & Champagne edition. Screen-only finish; retain the layout,
+   form behavior, model semantics and print treatment established previously. */
+@media screen{
+ :root{
+  --marin-paper:#e5ded2;
+  --marin-surface:#faf7f0;
+  --marin-line:#c9bfb0;
+  --marin-input:#fffdf9;
+  --marin-inset:#e1e9eb;
+  --marin-muted:#405963;
+  --marin-ink:#102b36;
+  --marin-toolbar:#073748;
+  --marin-toolbar-deep:#062b3a;
+  --marin-champagne:#f3d38e;
+  --marin-raised:0 2px 5px #102b3614,0 9px 22px #102b3610;
+  --marin-tile:0 1px 2px #102b3615,0 3px 7px #102b360c;
+ }
+ body.marin-entry,body.marin-workspace,body.marin-survey,body.marin-workbench{
+  background-color:var(--marin-paper);
+  background-image:radial-gradient(ellipse at 18% 0%,#fff9ee80,transparent 64%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23776b57' opacity='.055' filter='url(%23g)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+ }
+ /* Full-width marine toolbar, with a gold keyline that does not change geometry. */
+ .marin-workbench .top,.marin-survey .masthead,.marin-workspace header>.masthead{
+  background:linear-gradient(138deg,#062b3a 0%,#073748 54%,#0b4c5b 54.2%,#073748 78%,#062b3a 100%);
+  color:#fffaf0;border-bottom-color:#b99751;
+  box-shadow:inset 0 -3px #cba558,0 3px 9px #102b3624;
+ }
+ .marin-workbench .top .marin-lockup,.marin-workbench .top .brand-product,
+ .marin-survey .masthead .marin-lockup,.marin-survey .masthead .wordmark,
+ .marin-workspace .masthead .marin-lockup{color:#fffaf0}
+ .marin-workbench .top .brand-sub,.marin-survey .masthead .local-note,
+ .marin-workspace .masthead .edition{color:#eadcc0}
+ .marin-workbench .top .mark,.marin-survey .masthead .mark,.marin-workspace .masthead .mark{color:#f3d38e;border-color:#d9bb7a}
+ .marin-workbench .top .brand-divider,.marin-survey .masthead .marin-separator{background:#d0b47799}
+ .marin-survey .masthead .back-link,.marin-workspace .masthead a{color:#fffaf0}
+ .marin-workspace header{background:linear-gradient(180deg,#073748 0%,#073748 64px,transparent 64px)}
+ .marin-workspace .masthead .marin-vip{color:#f3d38e;border-color:#d9bb7a}
+ .marin-workbench .top .btn-dark{
+  color:#fffaf0;background:linear-gradient(180deg,#194d5c,#082e3c);
+  border-color:#8aaab1;box-shadow:inset 0 1px #ffffff1c,0 2px 4px #021c2760;
+  text-decoration:none;
+ }
+ .marin-workbench .top .btn-dark:hover{background:#255d6b;border-color:#f3d38e}
+ .marin-workbench .top #present{background:linear-gradient(180deg,#ffe6ad,#e6b75c);border-color:#f3d38e;color:#102b36;box-shadow:0 2px 5px #001b2b55}
+ .marin-workbench .top #present:hover{background:#ffe9bb}
+ .marin-workbench .top :focus-visible,.marin-survey .masthead :focus-visible,.marin-workspace .masthead :focus-visible{outline-color:#ffe6ad}
+ /* Menus stay light, with dark readable labels rather than inheriting toolbar colors. */
+ .marin-workbench .toolbar-menu-content{background:#fffdf9;color:#102b36;border-color:#c9bfb0;box-shadow:0 6px 22px #102b3638}
+ .marin-workbench .toolbar-menu-content .btn{background:#faf7f0;color:#102b36;border-color:#ded6c8}
+ .marin-workbench .toolbar-menu-content .btn:hover{background:#f4e2b8}
+ .marin-workbench .toolbar-menu-content :focus-visible{outline-color:#297a91}
+ .marin-workbench .journey{background:linear-gradient(180deg,#f7f1e5,#eee7da);border-bottom-color:#c9bfb0}
+ .marin-workbench .journey-inner::before{background:#9bb2b8}
+ .marin-workbench .journey-step[aria-current="step"] .journey-node{background:#075064;border-color:#c49b4b;box-shadow:0 0 0 2px #f1d28c55}
+ .marin-workbench .stage-intro h1{color:#073748}
+ /* Separate the stone canvas, elevated ivory cards, cool KPI tiles and near-white editable controls. */
+ .marin-workbench .card,.marin-workbench[data-stage="discover"] .side,
+ .marin-survey .form-card,.marin-survey .aside,.marin-workspace .tool{
+  background:var(--marin-surface);border-color:var(--marin-line);box-shadow:var(--marin-raised);
+ }
+ .marin-workbench[data-stage="discover"] .side>.card{box-shadow:none}
+ .marin-workbench .discover-panel-nav{background:#e8e1d5}
+ .marin-workbench .discover-switcher [role="tab"]{background:linear-gradient(180deg,#fffefb,#f1ece3);border-color:#d0c8bc;color:#102b36;box-shadow:var(--marin-tile)}
+ .marin-workbench .discover-switcher [role="tab"][aria-selected="true"]{background:linear-gradient(180deg,#fff0c8,#efd28f);border-color:#b78a35;color:#102b36;box-shadow:inset 0 -2px #b78a35,0 2px 5px #8e652528}
+ .marin-workbench .discover-switcher [role="tab"]:hover{border-color:#b78a35}
+ .marin-workbench .side [data-discover-panel]>.eyebrow{background:#073748;color:#f3d38e;padding-inline:8px;border-radius:5px 5px 0 0;margin-bottom:0}
+ .marin-workbench .side [data-discover-panel]>.eyebrow+h2{background:#073748;color:#fffaf0;padding-inline:8px;border-radius:0 0 5px 5px;margin-top:0}
+ .marin-workbench .baseline-stage>.eyebrow,.marin-workbench .validation-stage>.eyebrow,.marin-workbench .reveal-stage>.eyebrow{background:#f4e5c5;color:#624317;padding-inline:6px;border-radius:4px}
+ .marin-workbench .baseline-point,.marin-workbench .brief-context>div,.marin-workbench .reveal-submetric,
+ .marin-workbench .present-driver,.marin-workbench .stat:not(.feature),.marin-workbench .validation-box{
+  background:linear-gradient(145deg,#ecf1f2,#dfe8eb);border-color:#c3d4da;box-shadow:var(--marin-tile);
+ }
+ .marin-workbench .baseline-point strong,.marin-workbench .brief-context strong{color:#073748}
+ .marin-workbench .baseline-point .baseline-source{color:#405963}
+ .marin-workbench .baseline-point .edit-baseline,.marin-workbench .edit-assumptions,
+ .marin-workbench .stage-actions select,.marin-workbench .btn-dark:not(.top .btn-dark){
+  background:#fffdf9;color:#102b36;border-color:#b6ab98;box-shadow:var(--marin-tile)
+ }
+ .marin-workbench .field input,.marin-workbench .field textarea,.marin-workbench .field select,
+ .marin-survey .field input,.marin-survey .field select,.marin-survey .field textarea,
+ .marin-survey #survey-notes{
+  background:#fffdf9;color:#102b36;border-color:#8a9391;box-shadow:inset 0 1px 2px #102b360a
+ }
+ .marin-workbench .field input:focus,.marin-workbench .field textarea:focus,.marin-workbench .field select:focus,
+ .marin-survey .field input:focus,.marin-survey .field textarea:focus,.marin-survey .field select:focus{
+  border-color:#1e7186;outline-color:#297a91
+ }
+ .marin-workbench #weighted-pipeline-fields>.field{background:#f0ebe1;border-radius:6px;box-shadow:0 0 0 5px #f0ebe1}
+ .marin-workbench .warnings{background:#fff1d3;border-color:#d6ae62;color:#654218;box-shadow:var(--marin-tile)}
+ .marin-workbench .btn-primary,.marin-survey button.primary,.marin-workspace .featured .action{background:linear-gradient(180deg,#0d5163,#073748);color:#fffaf0;border-color:#073748;box-shadow:0 2px 5px #102b3622}
+ .marin-workbench .btn-primary:hover,.marin-survey button.primary:hover,.marin-workspace .featured .action:hover{background:#1a6171}
+ .marin-survey .reference-detail,.marin-survey .review-section,.marin-workbench .outlook-editor{background:#edf1f1;border-color:#c3d4da}
+ .marin-survey .intro,.marin-workspace .welcome,.marin-workbench .reveal-primary{background:linear-gradient(138deg,#062b3a,#0a4959);box-shadow:var(--marin-raised)}
+ .marin-entry .arrival{box-shadow:var(--marin-raised)}
+ .marin-entry .access{background:#faf7f0}
+ .marin-entry .hero,.marin-entry .exhibit{background:#073748}
+ .marin-entry .masthead .mark{color:#94702c;border-color:#b99751}
+ .marin-entry .secondary,.marin-workspace .tool:not(.featured) .action,.marin-survey button:not(.primary){background:#fffdf9;border-color:#b6ab98;box-shadow:var(--marin-tile)}
+ .marin-entry .primary{background:linear-gradient(180deg,#0d5163,#073748);box-shadow:var(--marin-tile)}
+}
