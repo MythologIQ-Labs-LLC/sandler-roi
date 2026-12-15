@@ -596,6 +596,9 @@ try{
   await command('Page.navigate',{url:releaseUrl});
   await until(()=>evaluate('document.readyState==="complete"&&!!document.querySelector(".arrival-login")'),'Netlify release arrival loaded');
   assert.equal(await evaluate('document.querySelector(".arrival-login").getAttribute("action")'),'/login');
+  assert.equal(await evaluate('document.body.textContent.includes("$")'),false,'Hosted landing contains no sample currency amounts');
+  assert.equal(await evaluate('document.querySelectorAll(".growth-chart .growth-trend").length'),1,'Hosted growth visual present');
+  assert.equal(await evaluate('document.querySelectorAll(".exhibit-row").length'),0,'Hosted landing contains no scenario or investment rows');
   const before=await releaseGeometry();
   assert.ok(before.height<=height+2,'Release arrival requires page scrolling at '+width+'x'+height+': '+JSON.stringify(before));
   assert.ok(before.width<=width+2,'Release arrival horizontal overflow at '+width);
@@ -658,7 +661,9 @@ try{
   assert.equal(await evaluate('document.querySelector(".access-details").open'),false,'Data disclosure starts collapsed');
   assert.equal(await evaluate('document.querySelectorAll("#enter-workspace").length'),1,'Single primary arrival action');
   assert.equal(await evaluate('document.querySelectorAll(".reserve-art[role=img][aria-label]").length'),1,'Accessible illustrative financial exhibit');
-  assert.equal(await evaluate('document.querySelectorAll(".exhibit-row").length'),4,'Three sample scenarios and investment');
+  assert.equal(await evaluate('document.querySelectorAll(".growth-chart .growth-trend").length'),1,'Single conceptual growth trend');
+  assert.equal(await evaluate('document.querySelectorAll(".exhibit-row").length'),0,'No financial scenario rows on public landing');
+  assert.equal(await evaluate('document.body.textContent.includes("$")'),false,'No sample currency amounts on arrival');
   assert.equal(await evaluate('document.querySelector(".example").textContent'),"Illustrative only");
   assert.equal(await evaluate('document.querySelectorAll(".reserve-art a,.reserve-art script,.reserve-art foreignObject").length'),0,'Financial exhibit must be inert');
   await evaluate('document.querySelector(".access-details summary").click()');

@@ -9,5 +9,8 @@ test("Netlify release landing exposes advisor sign-in and public discovery separ
  assert.match(html,/name="username"/);assert.match(html,/name="password" type="password"/);
  assert.match(html,/form-action 'self'/);assert.match(html,/href="\/survey\/" id="enter-workspace">Start discovery survey/);
  assert.doesNotMatch(html,/MARIN_ADMIN_PASSWORD|href="\.\/workbench.html\?start=manual"/);
+ assert.match(html,/Potential growth/);assert.match(html,/Growth outlook/);
+ assert.match(html,/class="growth-trend"/);assert.match(html,/not a forecast or guarantee of results/);
+ assert.doesNotMatch(html,/\$\s*\d|\b(?:79,200|199,400|452,120|58,200)\b|class="exhibit-row"/,"No public sample business case");
  const staticEntry=await readFile(new URL("../index.html",import.meta.url),"utf8");assert.doesNotMatch(staticEntry,/<form\b/);
 });
