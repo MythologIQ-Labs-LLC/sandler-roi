@@ -130,14 +130,14 @@ try{
   'ROI Workbench app initialization');
  // Validate the approved palette in the actual rendered workbench, not a mockup.
  const palette=await evaluate('(()=>{const css=s=>getComputedStyle(document.querySelector(s));return {header:css(".top").backgroundImage,headerText:css(".top .brand-product").color,canvas:css("body").backgroundColor,card:css(".baseline-stage").backgroundColor,tile:css(".baseline-point").backgroundImage,input:css("#field-prospect").backgroundColor,selected:css("[role=tab][aria-selected=true]").backgroundImage,shadow:css(".baseline-stage").boxShadow,primary:css("#present").backgroundImage}})()');
- assert.match(palette.header,/rgb\\(6, 43, 58\\)/,'Marine toolbar gradient');
+ assert.match(palette.header,/rgb\(6, 43, 58\)/,'Marine toolbar gradient');
  assert.equal(palette.headerText,'rgb(255, 250, 240)');
  assert.notEqual(palette.canvas,palette.card,'Canvas and card must be visually distinct');
  assert.notEqual(palette.card,palette.input,'Editable controls must be distinct from card surfaces');
- assert.match(palette.tile,/rgb\\(223, 232, 235\\)/,'Cool inset KPI tile');
- assert.match(palette.selected,/rgb\\(239, 210, 143\\)/,'Champagne active tab');
+ assert.match(palette.tile,/rgb\(223, 232, 235\)/,'Cool inset KPI tile');
+ assert.match(palette.selected,/rgb\(239, 210, 143\)/,'Champagne active tab');
  assert.notEqual(palette.shadow,'none','Cards must have depth');
- assert.match(palette.primary,/rgb\\(230, 183, 92\\)/,'Gold presentation action');
+ assert.match(palette.primary,/rgb\(230, 183, 92\)/,'Gold presentation action');
  console.log('Marine & Champagne appearance:',JSON.stringify(palette));
  let measurements=await sample();
  console.log('Desktop Discover initial:',JSON.stringify(measurements));
